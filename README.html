@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final Verdict — README</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #222;
+    --muted: #666;
+    --accent: #1f6feb;
+    --accent-dark: #1a4a8a;
+    --card: #ffffff;
+    --border: #ddd;
+    --code-bg: #f4f6f8;
+    --code-border: #dfe3e8;
+    --green: #0e7d57;
+    --orange: #b77600;
+    --red: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                 Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--bg);
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 24px 64px;
+  }
+  h1 { font-size: 2rem; border-bottom: 3px solid var(--fg); padding-bottom: 8px;
+       margin-bottom: 6px; }
+  h2 { font-size: 1.45rem; margin-top: 40px; padding-bottom: 4px;
+       border-bottom: 1px solid #ccc; color: var(--accent-dark); }
+  h3 { font-size: 1.15rem; margin-top: 24px; color: #333; }
+  p, ul, ol { margin: 10px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: 'Consolas', 'Menlo', 'Courier New', monospace;
+         font-size: 0.92em; background: var(--code-bg);
+         padding: 1px 5px; border-radius: 3px; border: 1px solid var(--code-border); }
+  pre { background: var(--code-bg); border: 1px solid var(--code-border);
+        border-left: 3px solid var(--accent); padding: 12px 16px;
+        border-radius: 4px; overflow-x: auto; font-size: 0.9em;
+        line-height: 1.45; }
+  pre code { background: transparent; border: none; padding: 0; }
+  .subtitle { color: var(--muted); font-size: 1.05rem; margin-top: 0; }
+  .banner { background: #e7f1fb; border: 1px solid #b7d3ef;
+            padding: 14px 18px; margin: 18px 0 24px; border-radius: 4px; }
+  .banner.green { background: #e6f5ee; border-color: #b5dcc5; }
+  .banner.yellow { background: #fff6e0; border-color: #ead58f; }
+  .toc { background: var(--card); border: 1px solid var(--border);
+         padding: 12px 20px; margin: 16px 0; border-radius: 4px; }
+  .toc ul { margin: 4px 0; padding-left: 22px; }
+  .toc a { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0;
+          font-size: 0.95em; background: var(--card);
+          box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  th, td { border: 1px solid var(--border); padding: 8px 12px;
+           text-align: left; vertical-align: top; }
+  th { background: #2c3e50; color: white; font-weight: 600;
+       font-size: 0.88em; letter-spacing: 0.03em;
+       text-transform: uppercase; }
+  tr:nth-child(even) td { background: #f7f9fb; }
+  .file-lines { color: var(--muted); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px;
+         font-size: 0.72em; font-weight: 600; letter-spacing: 0.04em;
+         text-transform: uppercase; }
+  .tag.lib { background: #e0edff; color: #0b3d91; }
+  .tag.cli { background: #ecf7e6; color: #1e5e1e; }
+  .tag.alt { background: #fff3df; color: #7a4900; }
+  .tag.doc { background: #f0ecf7; color: #4c1d95; }
+  .note { font-size: 0.92em; color: var(--muted); font-style: italic; }
+  .kbd { font-family: 'Consolas', 'Menlo', monospace; font-size: 0.85em;
+         background: #eef1f4; border: 1px solid #cbd2d9;
+         border-bottom-width: 2px; border-radius: 3px; padding: 1px 5px; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 32px 0; }
+  .section-lead { color: var(--muted); font-style: italic; }
+  .small { font-size: 0.88em; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>Final Verdict</h1>
+<p class="subtitle">Systematic robustness analysis for SPY gap-fade walk-forward strategies.
+  Consolidated codebase with one-command pipeline.</p>
+
+<div class="banner">
+  <b>One-line quick start:</b>
+  <pre style="margin:8px 0 0;background:white;border-color:#b7d3ef;">python run_all.py</pre>
+  Runs the full pipeline (walk-forward optimization → robustness analysis) and writes
+  <code>reports/robustness_report.html</code>. See <a href="FINAL_VERDICT.html">FINAL_VERDICT.html</a>
+  for methodology deep dive.
+</div>
+
+<div class="toc"><b>Contents</b>
+  <ul>
+    <li><a href="#what">What this is</a></li>
+    <li><a href="#quickstart">Quick start</a></li>
+    <li><a href="#layout">Project layout</a></li>
+    <li><a href="#pipeline">Pipeline overview</a></li>
+    <li><a href="#config">Configuration knobs</a></li>
+    <li><a href="#data">Data requirements</a></li>
+    <li><a href="#outputs">Outputs</a></li>
+    <li><a href="#design">Design decisions</a></li>
+    <li><a href="#deps">Dependencies</a></li>
+  </ul>
+</div>
+
+<h2 id="what">What this is</h2>
+
+<p>A compact quantitative-research framework that backtests ~11,000 SPY gap-fade strategy
+  configurations, selects survivors via a multi-stage walk-forward optimization (WFO), and
+  produces a self-contained HTML report telling you which configurations look like <i>real
+  edges</i> versus <i>lucky cells</i> &mdash; the core robustness question.</p>
+
+<p>The pipeline has two stages:</p>
+
+<ol>
+  <li><b>Walk-forward optimization</b> (<code>walkforward.py</code>) &mdash; loads data,
+    builds strategies, runs the fast golden backtest, pre-filters to ~500 structurally
+    unique strategies, then runs two WFO engines in parallel: Standard (top-N on
+    N&times;$16K portfolios) and Ensemble (K&times;Threshold consensus voting on a
+    single $16K stream). Both engines walk through the <i>same</i> out-of-sample
+    window when common-overlap mode is active, so cumulative profit, Sharpe and trade
+    count are directly comparable across cells.</li>
+  <li><b>Robustness analysis</b> (<code>analyze_robustness.py</code>) &mdash; reads the
+    newest WFO CSVs, computes neighborhood / consensus / stability metrics for every
+    cell, and renders a 7-part HTML report with color-coded heatmaps. Surfaces the
+    regions where the edge appears real across multiple (K, T) or (Train, Test)
+    combinations &mdash; not just isolated lucky peaks.</li>
+</ol>
+
+<h2 id="quickstart">Quick start</h2>
+
+<pre>python run_all.py                 # normal run, reuses cached golden ledger
+python run_all.py --force         # purge cache, full rebuild from scratch
+python run_all.py --open          # open the HTML report in your browser at end
+python run_all.py --force --open  # both
+python run_all.py --help          # full help</pre>
+
+<p>First run: &asymp; 2&ndash;3 minutes (WFO uses the cached ledger).
+  <span class="kbd">--force</span> triggers a full rebuild of every strategy's trade
+  history &mdash; with Numba installed this is &asymp; 2&ndash;5 s; without Numba
+  it's &asymp; 20 min.</p>
+
+<div class="banner yellow">
+  <b>What's in the output:</b> open
+  <code>reports/robustness_report.html</code> in any browser &mdash; the report is
+  self-contained (inline CSS, no JavaScript, no network). It has 7 parts:
+  Standard heatmaps &rarr; Ensemble heatmaps &rarr; Cross-Engine Confirmation &rarr;
+  Ensemble Cross-Confirmation &rarr; Top&nbsp;20 ranking &rarr; Per-config time
+  cross-validation &rarr; Auto-verdict. The <a href="FINAL_VERDICT.html">methodology
+  doc</a> explains how to read each section.
+</div>
+
+<h2 id="layout">Project layout</h2>
+
+<p>Six Python files, flat layout (per the Python Zen "flat is better than nested" and
+  PEP 8 module-naming). No subpackages, no <code>__init__.py</code> overhead &mdash;
+  appropriate for a project this size:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:28%;">File</th>
+      <th style="width:10%;">Lines</th>
+      <th style="width:10%;">Role</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>engine.py</code></td>
+      <td class="file-lines">~1,430</td>
+      <td><span class="tag lib">lib</span></td>
+      <td>Backtest engine. Both the pure-Python reference engine (auditable cell-by-cell
+          math) and the Numba-JIT fast engine (universal trade table,
+          compute-once-filter-many). Pessimistic fills, ATR-based exits, IBKR tiered
+          commission + slippage, SEC + FINRA fees, volatility-scaled position sizing.
+          Includes a numpy 1.x&harr;2.x pickle-compat shim so cached ledgers load
+          across numpy versions.</td>
+    </tr>
+    <tr>
+      <td><code>strategies.py</code></td>
+      <td class="file-lines">~2,230</td>
+      <td><span class="tag lib">lib</span></td>
+      <td>Strategy generators. <code>build()</code> returns ~11,000 core strategies
+          (research-backed singles + systematic combinatorial pairs across 25 indicator
+          families). <code>build_independent()</code> returns ~100 strategies using
+          signals structurally independent from the core pool (VIX premium, return
+          autocorrelation, gap-fill rate, overnight-range-normalized, TLT/GLD
+          cross-asset). Also provides <code>enrich_dataframe</code>,
+          <code>enrich_independent</code>, and <code>enrich_cross_asset</code>.</td>
+    </tr>
+    <tr>
+      <td><code>walkforward.py</code></td>
+      <td class="file-lines">~1,310</td>
+      <td><span class="tag lib">lib</span></td>
+      <td>Main WFO runner. Fast golden run &rarr; overlap-based pre-filter
+          (<code>greedy_dedup</code>) &rarr; parallel Standard + Ensemble WFO
+          (<code>ProcessPoolExecutor</code>). Supports common-overlap mode: when
+          <code>COMMON_OOS_OVERLAP = True</code>, every cell's first OOS step begins
+          at <code>first_date + max(TRAIN_WINDOWS) months</code>, so every cell walks
+          through identical OOS dates. Output files tagged <code>_common_</code>.</td>
+    </tr>
+    <tr>
+      <td><code>walkforward_dsr.py</code></td>
+      <td class="file-lines">~1,530</td>
+      <td><span class="tag alt">alt</span></td>
+      <td>Alternative WFO engine using Deflated Sharpe Ratio (L&oacute;pez de Prado 2014)
+          + parameter-neighborhood stability + correlation filter. Standalone; not
+          called by the main pipeline. Exports three helpers
+          (<code>build_portfolio_equity</code>, <code>compute_buy_hold</code>,
+          <code>WFE_SHARPE_FLOOR</code>) that <code>walkforward.py</code> imports.</td>
+    </tr>
+    <tr>
+      <td><code>analyze_robustness.py</code></td>
+      <td class="file-lines">~1,860</td>
+      <td><span class="tag lib">lib</span></td>
+      <td>Robustness analysis + HTML report generator. Loads the newest WFO CSVs
+          (prefers <code>_common_</code> when present), computes neighborhood
+          consensus / joint consensus / local stability / composite robustness score
+          for every cell, and renders the 7-part report with color-coded heatmap
+          tables. Pure stdlib + pandas + numpy &mdash; no matplotlib.</td>
+    </tr>
+    <tr>
+      <td><code>run_all.py</code></td>
+      <td class="file-lines">~165</td>
+      <td><span class="tag cli">cli</span></td>
+      <td>One-command pipeline orchestrator. Runs <code>walkforward.py</code> then
+          <code>analyze_robustness.py</code> as subprocesses, propagates exit codes,
+          times each phase, and prints output paths. <code>--force</code> purges the
+          golden ledger cache before running; <code>--open</code> opens the HTML
+          report in the default browser when done.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="note">Three files were consolidated from the earlier 9-file layout:
+  <code>engine_fast.py</code> folded into <code>engine.py</code>,
+  <code>strategies_independent.py</code> folded into <code>strategies.py</code>,
+  and <code>prefilter.py</code> folded into <code>walkforward.py</code> (it was only
+  used there). Same functionality, just grouped by logical domain.</p>
+
+<p>Docs:</p>
+<ul>
+  <li><code>README.html</code> <span class="tag doc">doc</span> &mdash; this file.</li>
+  <li><code>FINAL_VERDICT.html</code> <span class="tag doc">doc</span> &mdash; methodology
+    deep dive for the robustness analysis.</li>
+</ul>
+
+<p>Runtime directories (auto-created):</p>
+<ul>
+  <li><code>results/</code> &mdash; cached golden ledger <code>golden_*.pkl</code>
+    and WFO outputs <code>wfo_standard_common_*.csv</code>,
+    <code>wfo_ensemble_common_*.csv</code>.</li>
+  <li><code>reports/</code> &mdash; generated
+    <code>robustness_report.html</code> + <code>robustness_summary.csv</code>.</li>
+</ul>
+
+<h2 id="pipeline">Pipeline overview</h2>
+
+<p>What happens when you run <code>python run_all.py</code>:</p>
+
+<ol>
+  <li><b>Load data</b> (<code>engine.load_and_prepare_data</code>) &mdash; reads SPY
+    OHLCV + VIX daily from <code>data/</code>, computes 30+ indicators once, creates
+    <code>_Prev</code> shifted columns that guarantee zero look-ahead bias.</li>
+  <li><b>Enrich indicators</b> (<code>strategies.enrich_dataframe</code>) &mdash; adds
+    RSI2 / RSI4 / BB%b / Donchian / Elder EMA / NR4 / NR7 / DPO / ConsecGreen etc.
+    for the core strategy pool.</li>
+  <li><b>Independent signals</b> (<code>strategies.enrich_independent</code> +
+    <code>enrich_cross_asset</code>) &mdash; adds VIX premium, realized-vol percentile,
+    return autocorrelation, gap-fill rate, volume-weighted gap, VIX&nbsp;ROC5,
+    consecutive-same-gap streak, and TLT + GLD ROC (graceful fallback if offline).</li>
+  <li><b>Attach ex-dividend flags</b> (<code>engine.attach_ex_dividend_flag</code>)
+    &mdash; SPY mechanical ex-div gaps are skipped as non-tradable signals.</li>
+  <li><b>Build strategies</b> &mdash; <code>build()</code> produces ~11,000 core +
+    <code>build_independent()</code> produces ~100 independent = one unified list.</li>
+  <li><b>Fast golden run</b> (<code>engine.fast_golden_run</code>) &mdash; Numba-JIT
+    universal trade table computed once; each strategy evaluates its condition on the
+    ~300 gap days to filter trades. Cached to <code>results/golden_*.pkl</code>.</li>
+  <li><b>Pre-filter</b> (<code>greedy_dedup</code> in <code>walkforward.py</code>)
+    &mdash; greedy overlap-based dedup; keep a strategy only if
+    <code>|shared_days| / |candidate_days| &lt; 50%</code> against every already-kept
+    survivor. Typical reduction: ~11,000 &rarr; ~75-500 unique strategies.</li>
+  <li><b>Standard WFO</b> &mdash; for each (Train, Test, Top-N) cell, score strategies
+    by Net Profit on the training window, select top-N, evaluate them on the test
+    window. <code>ProcessPoolExecutor</code> across all cores. Grid:
+    Train&nbsp;&isin;&nbsp;{6, 9, 12, 15, 18, 24}&nbsp;months &times;
+    Test&nbsp;&isin;&nbsp;{1, 2, 3, 6}&nbsp;months &times;
+    Top-N&nbsp;&isin;&nbsp;{3, 5, 10}.</li>
+  <li><b>Ensemble WFO</b> &mdash; for each (Train, Test, K, Threshold) cell, select
+    top-K as voters, then trade only on days where at least <i>Threshold</i> voters
+    agree. Single $16K stream (not K&nbsp;&times;&nbsp;$16K). Grid: Train&nbsp;&times;&nbsp;Test as above,
+    K&nbsp;&isin;&nbsp;{10, 20, 30, 50, 75}, Threshold&nbsp;&isin;&nbsp;{3, 5, 8, 10, 15, 20, 25, 30}
+    (Threshold&nbsp;&gt;&nbsp;K skipped).</li>
+  <li><b>Save WFO CSVs</b> &mdash; <code>results/wfo_standard_common_*.csv</code> and
+    <code>results/wfo_ensemble_common_*.csv</code>.</li>
+  <li><b>Robustness analysis</b> (<code>analyze_robustness.py</code>) &mdash; reads
+    the latest CSVs, computes robustness metrics per cell, renders HTML report.</li>
+</ol>
+
+<h2 id="config">Configuration knobs</h2>
+
+<p>The config constants live at the top of each module. Change them and rerun.</p>
+
+<h3 >walkforward.py (WFO runner)</h3>
+<table>
+  <tr><th>Constant</th><th>Default</th><th>What it controls</th></tr>
+  <tr><td><code>TRAIN_WINDOWS</code></td><td><code>[6, 9, 12, 15, 18, 24]</code></td>
+      <td>Training-window lengths in months.</td></tr>
+  <tr><td><code>TEST_WINDOWS</code></td><td><code>[1, 2, 3, 6]</code></td>
+      <td>Test-window lengths in months. Only cells with Train&nbsp;&gt;&nbsp;Test are evaluated.</td></tr>
+  <tr><td><code>TOP_NS</code></td><td><code>[3, 5, 10]</code></td>
+      <td>Standard portfolio sizes (number of parallel $16K sleeves).</td></tr>
+  <tr><td><code>PREFILTER_OVERLAP</code></td><td><code>0.50</code></td>
+      <td>Max asymmetric overlap for the pre-filter to accept a new strategy.</td></tr>
+  <tr><td><code>PREFILTER_MIN_TRADES</code></td><td><code>10</code></td>
+      <td>Min trades for a strategy to be eligible for the pre-filter.</td></tr>
+  <tr><td><code>ENSEMBLE_KS</code></td><td><code>[10, 20, 30, 50, 75]</code></td>
+      <td>Ensemble voter-pool sizes.</td></tr>
+  <tr><td><code>ENSEMBLE_THRESHOLDS</code></td><td><code>[3, 5, 8, 10, 15, 20, 25, 30]</code></td>
+      <td>Minimum voter-agreement thresholds. T&nbsp;&gt;&nbsp;K skipped.</td></tr>
+  <tr><td><code>COMMON_OOS_OVERLAP</code></td><td><code>True</code></td>
+      <td>When True, every cell's first OOS step begins at the same date
+          (<code>ledger_start + max(TRAIN_WINDOWS)</code>). Set False to restore
+          per-cell OOS-start behavior (legacy). See FINAL_VERDICT.html for why this
+          matters.</td></tr>
+  <tr><td><code>N_WORKERS</code></td><td><code>cpu_count() - 1</code></td>
+      <td>Parallel workers for the WFO.</td></tr>
+</table>
+
+<h3 >engine.py (backtest)</h3>
+<table>
+  <tr><th>Constant</th><th>Default</th><th>What it controls</th></tr>
+  <tr><td><code>INITIAL_CAPITAL</code></td><td><code>16000</code></td><td>Per-sleeve starting capital.</td></tr>
+  <tr><td><code>MIN_GAP_PERCENT</code></td><td><code>0.20</code></td><td>Minimum gap to trade (%).</td></tr>
+  <tr><td><code>MAX_GAP_PERCENT</code></td><td><code>8.0</code></td><td>Maximum gap to trade (%); larger gaps skipped.</td></tr>
+  <tr><td><code>SLIPPAGE_PER_SHARE</code></td><td><code>0.05</code></td><td>Slippage ($/share, per side).</td></tr>
+  <tr><td><code>ATR_TP_MULT</code></td><td><code>1.0</code></td><td>Take-profit distance = this &times; ATR.</td></tr>
+  <tr><td><code>ATR_SL_MULT</code></td><td><code>1.5</code></td><td>Stop-loss distance = this &times; ATR.</td></tr>
+  <tr><td><code>COMMISSION_PER_SHARE</code></td><td><code>0.0035</code></td><td>IBKR tiered base commission.</td></tr>
+  <tr><td><code>COMMISSION_MIN_ORDER</code></td><td><code>0.35</code></td><td>IBKR tiered minimum per order.</td></tr>
+</table>
+
+<h2 id="data">Data requirements</h2>
+
+<p>Put these CSVs in <code>../data/</code> (sibling of <code>final_verdict/</code>):</p>
+
+<ul>
+  <li><code>data/7J0OK1VR.csv</code> &mdash; SPY daily OHLCV. Required columns: Date,
+    Open, High, Low, Close, Volume. Coverage: Jan 2020 &rarr; Dec 2024 (or whatever
+    window you want to backtest).</li>
+  <li><code>data/VIX_History.csv</code> &mdash; VIX daily. Required columns: DATE,
+    OPEN, HIGH, LOW, CLOSE.</li>
+  <li><code>data/spy_ex_dividends.csv</code> <span class="small">(optional, auto-generated)</span>
+    &mdash; SPY ex-dividend dates; fetched from yfinance on first run if absent.</li>
+  <li><code>data/tlt_daily.csv</code>, <code>data/gld_daily.csv</code>
+    <span class="small">(optional, auto-generated)</span> &mdash; TLT / GLD OHLCV for
+    cross-asset signals; fetched from yfinance on first run if absent. Graceful
+    fallback: strategies that use them are simply excluded from the pool if the data
+    can't be fetched.</li>
+</ul>
+
+<h2 id="outputs">Outputs</h2>
+
+<h3>results/</h3>
+<ul>
+  <li><code>golden_&lt;timestamp&gt;.pkl</code> &mdash; pickled trade-ledger DataFrame
+    (every strategy's every trade across the full history). Large (~50&ndash;200&nbsp;MB);
+    regenerated from scratch only if <code>--force</code>.</li>
+  <li><code>wfo_standard_common_&lt;timestamp&gt;.csv</code> &mdash; one row per
+    Standard WFO cell (Train &times; Test &times; Top-N); columns include profit,
+    cagr_pct, oos_sharpe, profit_factor, wfe_sharpe, oos_max_dd_pct,
+    total_oos_years, n_trades, oos_start, oos_end.</li>
+  <li><code>wfo_ensemble_common_&lt;timestamp&gt;.csv</code> &mdash; one row per
+    Ensemble WFO cell (Train &times; Test &times; K &times; Threshold); adds
+    consensus_rate, consensus_days, potential_days.</li>
+</ul>
+
+<h3>reports/</h3>
+<ul>
+  <li><code>robustness_report.html</code> &mdash; the headline output. Self-contained
+    7-part HTML. <a href="FINAL_VERDICT.html">Methodology</a>.</li>
+  <li><code>robustness_summary.csv</code> &mdash; every cell's robustness score and
+    context fields; sample-size-filtered rows are excluded from the HTML ranking but
+    remain here.</li>
+</ul>
+
+<h2 id="design">Design decisions</h2>
+
+<h3>Flat file layout (6 files, no nesting)</h3>
+<p>Per the Python Zen ("flat is better than nested") and the Python Packaging User
+  Guide's "flat layout vs src layout" guidance: small-to-medium projects should use
+  the flat layout. A subpackage hierarchy with <code>__init__.py</code> per folder
+  would add bureaucratic overhead without improving navigability for 6 files.</p>
+
+<h3>Files grouped by logical domain, not mechanism</h3>
+<p>The two backtest implementations (reference + Numba fast path) live in
+  <code>engine.py</code> because they solve the same problem with different
+  speed/auditability trade-offs. The two strategy generators (core combinatorial +
+  orthogonal independent signals) live in <code>strategies.py</code> because they
+  both produce strategy dicts with the same shape. The pre-filter lives in
+  <code>walkforward.py</code> because it's only used by the WFO runner.</p>
+
+<h3>Subprocess orchestration, not import orchestration</h3>
+<p><code>run_all.py</code> runs <code>walkforward.py</code> and
+  <code>analyze_robustness.py</code> as subprocesses rather than importing and
+  calling their <code>main()</code> functions. This isolates their module-level
+  globals (especially <code>walkforward.py</code>'s <code>_SHARED_LEDGER</code> +
+  <code>_COMMON_OOS_START</code> used by worker processes), avoids polluting the
+  Python namespace, and cleanly propagates exit codes.</p>
+
+<h3>Common-overlap mode enabled by default</h3>
+<p>Different Train lengths imply different OOS start dates (Train=6 starts OOS around
+  month 7; Train=24 starts around month 25). Cumulative profit is not directly
+  comparable across cells with different OOS durations. Common-overlap mode forces
+  every cell's first OOS step to begin at the same date, so profit, trade count and
+  Sharpe are all directly comparable. See FINAL_VERDICT.html for the full argument.</p>
+
+<h3>Self-contained HTML output (no JS, no external assets)</h3>
+<p><code>robustness_report.html</code> embeds all CSS inline and uses background-color
+  CSS for its heatmap cells (no matplotlib, no PNG rendering, no JavaScript). Opens
+  directly in any browser with zero dependencies.</p>
+
+<h3>Zero look-ahead bias by construction</h3>
+<p>Every strategy condition reads <code>_Prev</code>-suffixed columns that are
+  explicitly <code>.shift(1)</code>-ed versions of the indicator values. This makes
+  look-ahead bias a structural impossibility, not something that has to be avoided by
+  careful coding.</p>
+
+<h2 id="deps">Dependencies</h2>
+
+<p>Required:</p>
+<ul>
+  <li><b>pandas</b>, <b>numpy</b> &mdash; core data handling.</li>
+  <li><b>python-dateutil</b> &mdash; <code>relativedelta</code> for month-based WFO stepping.</li>
+</ul>
+
+<p>Optional (recommended):</p>
+<ul>
+  <li><b>numba</b> &mdash; 100&ndash;200&times; speedup for the golden run. Without it,
+    <code>engine.fast_golden_run</code> falls back to pure Python (same output, much slower).</li>
+  <li><b>pandas-ta</b> &mdash; technical-indicator helpers.</li>
+  <li><b>yfinance</b> &mdash; auto-downloads TLT + GLD + SPY ex-div dates on first run.
+    Without it, cross-asset signals and ex-div flagging fall back to empty data with
+    warnings; the pipeline still runs.</li>
+</ul>
+
+<p>Install:</p>
+<pre>pip install pandas numpy python-dateutil numba pandas-ta yfinance</pre>
+
+<hr>
+
+<p class="small">For the analysis methodology &mdash; what the robustness score means, how
+  to read each part of the report, and why common-overlap mode exists &mdash; see
+  <a href="FINAL_VERDICT.html">FINAL_VERDICT.html</a>.</p>
+
+</body>
+</html>
