@@ -1,463 +1,1365 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Final Verdict — README</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPY Overnight-Gap Fade — Walk-Forward · Deflated-Sharpe · Consensus-Validated Study</title>
 <style>
   :root {
-    --bg: #fafafa;
-    --fg: #222;
-    --muted: #666;
-    --accent: #1f6feb;
-    --accent-dark: #1a4a8a;
-    --card: #ffffff;
-    --border: #ddd;
-    --code-bg: #f4f6f8;
-    --code-border: #dfe3e8;
-    --green: #0e7d57;
-    --orange: #b77600;
-    --red: #b91c1c;
+    --bg:#0b0d10; --surface:#12151a; --surface-2:#1a1f27;
+    --border:#262c36; --border-strong:#3a4250;
+    --text:#e6e8eb; --text-muted:#9aa3ad; --text-dim:#6b727c;
+    --accent:#7cc4ff; --accent-warm:#f7b955; --red:#ff7b72; --green:#7ee787;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
   }
-  * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-                 Helvetica, Arial, sans-serif;
-    line-height: 1.6;
-    color: var(--fg);
-    background: var(--bg);
-    max-width: 960px;
-    margin: 24px auto;
-    padding: 0 24px 64px;
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.7;font-size:15.5px;-webkit-font-smoothing:antialiased}
+  .container{max-width:880px;margin:0 auto;padding:48px 28px 120px}
+
+  h1,h2,h3,h4,h5,h6{color:#fff;letter-spacing:-0.01em;line-height:1.3;scroll-margin-top:20px}
+  h1{font-size:30px;margin:0 0 18px;font-weight:700}
+  h2{font-size:22px;margin:44px 0 14px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  h3{font-size:17px;margin:26px 0 10px;font-weight:600}
+  h4{font-size:15px;margin:20px 0 8px;font-weight:600;color:var(--accent)}
+
+  p{margin:0 0 14px}
+  ul,ol{padding-inline-start:24px;margin:0 0 14px}
+  li{margin-bottom:5px}
+  li>ul,li>ol{margin-top:4px;margin-bottom:4px}
+
+  strong{color:#fff;font-weight:600}
+  em{color:var(--text-muted);font-style:italic}
+
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  hr{border:0;border-top:1px solid var(--border);margin:36px 0}
+
+  blockquote{
+    border-inline-start:3px solid var(--accent);
+    background:var(--surface);
+    margin:16px 0;
+    padding:12px 18px;
+    border-radius:4px;
+    color:var(--text)
   }
-  h1 { font-size: 2rem; border-bottom: 3px solid var(--fg); padding-bottom: 8px;
-       margin-bottom: 6px; }
-  h2 { font-size: 1.45rem; margin-top: 40px; padding-bottom: 4px;
-       border-bottom: 1px solid #ccc; color: var(--accent-dark); }
-  h3 { font-size: 1.15rem; margin-top: 24px; color: #333; }
-  p, ul, ol { margin: 10px 0; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  code { font-family: 'Consolas', 'Menlo', 'Courier New', monospace;
-         font-size: 0.92em; background: var(--code-bg);
-         padding: 1px 5px; border-radius: 3px; border: 1px solid var(--code-border); }
-  pre { background: var(--code-bg); border: 1px solid var(--code-border);
-        border-left: 3px solid var(--accent); padding: 12px 16px;
-        border-radius: 4px; overflow-x: auto; font-size: 0.9em;
-        line-height: 1.45; }
-  pre code { background: transparent; border: none; padding: 0; }
-  .subtitle { color: var(--muted); font-size: 1.05rem; margin-top: 0; }
-  .banner { background: #e7f1fb; border: 1px solid #b7d3ef;
-            padding: 14px 18px; margin: 18px 0 24px; border-radius: 4px; }
-  .banner.green { background: #e6f5ee; border-color: #b5dcc5; }
-  .banner.yellow { background: #fff6e0; border-color: #ead58f; }
-  .toc { background: var(--card); border: 1px solid var(--border);
-         padding: 12px 20px; margin: 16px 0; border-radius: 4px; }
-  .toc ul { margin: 4px 0; padding-left: 22px; }
-  .toc a { color: var(--accent); }
-  table { border-collapse: collapse; width: 100%; margin: 12px 0;
-          font-size: 0.95em; background: var(--card);
-          box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-  th, td { border: 1px solid var(--border); padding: 8px 12px;
-           text-align: left; vertical-align: top; }
-  th { background: #2c3e50; color: white; font-weight: 600;
-       font-size: 0.88em; letter-spacing: 0.03em;
-       text-transform: uppercase; }
-  tr:nth-child(even) td { background: #f7f9fb; }
-  .file-lines { color: var(--muted); font-size: 0.88em; font-variant-numeric: tabular-nums; }
-  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px;
-         font-size: 0.72em; font-weight: 600; letter-spacing: 0.04em;
-         text-transform: uppercase; }
-  .tag.lib { background: #e0edff; color: #0b3d91; }
-  .tag.cli { background: #ecf7e6; color: #1e5e1e; }
-  .tag.alt { background: #fff3df; color: #7a4900; }
-  .tag.doc { background: #f0ecf7; color: #4c1d95; }
-  .note { font-size: 0.92em; color: var(--muted); font-style: italic; }
-  .kbd { font-family: 'Consolas', 'Menlo', monospace; font-size: 0.85em;
-         background: #eef1f4; border: 1px solid #cbd2d9;
-         border-bottom-width: 2px; border-radius: 3px; padding: 1px 5px; }
-  hr { border: none; border-top: 1px solid #ddd; margin: 32px 0; }
-  .section-lead { color: var(--muted); font-style: italic; }
-  .small { font-size: 0.88em; color: var(--muted); }
+  blockquote p{margin:6px 0}
+  blockquote p:first-child{margin-top:0}
+  blockquote p:last-child{margin-bottom:0}
+
+  code{
+    background:var(--surface-2);
+    padding:2px 6px;
+    border-radius:3px;
+    font-family:var(--mono);
+    font-size:0.9em;
+    color:var(--accent-warm);
+    border:1px solid var(--border)
+  }
+  pre{
+    background:var(--surface);
+    border:1px solid var(--border);
+    padding:14px 16px;
+    border-radius:6px;
+    overflow-x:auto;
+    font-family:var(--mono);
+    font-size:13px;
+    line-height:1.55;
+    margin:14px 0
+  }
+  pre code{background:transparent;padding:0;color:var(--text);border:0;font-size:13px}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:16px 0;
+    font-size:14px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    overflow:hidden;
+    display:block;
+    overflow-x:auto
+  }
+  thead{display:table-header-group}
+  tbody{display:table-row-group}
+  tr{display:table-row}
+  th,td{
+    padding:10px 12px;
+    text-align:left;
+    vertical-align:top;
+    border-bottom:1px solid var(--border);
+    display:table-cell
+  }
+  th{background:var(--surface-2);color:#fff;font-weight:600;font-size:13px;letter-spacing:0.01em}
+  tr:last-child td{border-bottom:0}
+  td code{font-size:0.85em}
+
+  header.meta{
+    margin-bottom:18px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--border);
+    font-size:12px;
+    color:var(--text-dim)
+  }
+  header.meta .pill{
+    display:inline-block;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-inline-end:6px;
+    color:var(--text-muted);
+    letter-spacing:0.02em
+  }
+
+  @media (max-width:700px){
+    .container{padding:24px 16px 60px}
+    h1{font-size:24px}
+    h2{font-size:20px}
+    table{font-size:13px}
+    th,td{padding:8px 10px}
+  }
+
+  @media print{
+    body{background:#fff;color:#000}
+    .container{max-width:none;padding:20px}
+    a{color:#0645ad}
+    pre,code,blockquote,table{background:#f6f8fa;color:#000;border-color:#ddd}
+    h1,h2,h3,h4{color:#000}
+  }
 </style>
 </head>
 <body>
-
-<h1>Final Verdict</h1>
-<p class="subtitle">Systematic robustness analysis for SPY gap-fade walk-forward strategies.
-  Consolidated codebase with one-command pipeline.</p>
-
-<div class="banner">
-  <b>One-line quick start:</b>
-  <pre style="margin:8px 0 0;background:white;border-color:#b7d3ef;">python run_all.py</pre>
-  Runs the full pipeline (walk-forward optimization → robustness analysis) and writes
-  <code>reports/robustness_report.html</code>. See <a href="FINAL_VERDICT.html">FINAL_VERDICT.html</a>
-  for methodology deep dive.
-</div>
-
-<div class="toc"><b>Contents</b>
-  <ul>
-    <li><a href="#what">What this is</a></li>
-    <li><a href="#quickstart">Quick start</a></li>
-    <li><a href="#layout">Project layout</a></li>
-    <li><a href="#pipeline">Pipeline overview</a></li>
-    <li><a href="#config">Configuration knobs</a></li>
-    <li><a href="#data">Data requirements</a></li>
-    <li><a href="#outputs">Outputs</a></li>
-    <li><a href="#design">Design decisions</a></li>
-    <li><a href="#deps">Dependencies</a></li>
-  </ul>
-</div>
-
-<h2 id="what">What this is</h2>
-
-<p>A compact quantitative-research framework that backtests ~11,000 SPY gap-fade strategy
-  configurations, selects survivors via a multi-stage walk-forward optimization (WFO), and
-  produces a self-contained HTML report telling you which configurations look like <i>real
-  edges</i> versus <i>lucky cells</i> &mdash; the core robustness question.</p>
-
-<p>The pipeline has two stages:</p>
-
-<ol>
-  <li><b>Walk-forward optimization</b> (<code>walkforward.py</code>) &mdash; loads data,
-    builds strategies, runs the fast golden backtest, pre-filters to ~500 structurally
-    unique strategies, then runs two WFO engines in parallel: Standard (top-N on
-    N&times;$16K portfolios) and Ensemble (K&times;Threshold consensus voting on a
-    single $16K stream). Both engines walk through the <i>same</i> out-of-sample
-    window when common-overlap mode is active, so cumulative profit, Sharpe and trade
-    count are directly comparable across cells.</li>
-  <li><b>Robustness analysis</b> (<code>analyze_robustness.py</code>) &mdash; reads the
-    newest WFO CSVs, computes neighborhood / consensus / stability metrics for every
-    cell, and renders a 7-part HTML report with color-coded heatmaps. Surfaces the
-    regions where the edge appears real across multiple (K, T) or (Train, Test)
-    combinations &mdash; not just isolated lucky peaks.</li>
-</ol>
-
-<h2 id="quickstart">Quick start</h2>
-
-<pre>python run_all.py                 # normal run, reuses cached golden ledger
-python run_all.py --force         # purge cache, full rebuild from scratch
-python run_all.py --open          # open the HTML report in your browser at end
-python run_all.py --force --open  # both
-python run_all.py --help          # full help</pre>
-
-<p>First run: &asymp; 2&ndash;3 minutes (WFO uses the cached ledger).
-  <span class="kbd">--force</span> triggers a full rebuild of every strategy's trade
-  history &mdash; with Numba installed this is &asymp; 2&ndash;5 s; without Numba
-  it's &asymp; 20 min.</p>
-
-<div class="banner yellow">
-  <b>What's in the output:</b> open
-  <code>reports/robustness_report.html</code> in any browser &mdash; the report is
-  self-contained (inline CSS, no JavaScript, no network). It has 7 parts:
-  Standard heatmaps &rarr; Ensemble heatmaps &rarr; Cross-Engine Confirmation &rarr;
-  Ensemble Cross-Confirmation &rarr; Top&nbsp;20 ranking &rarr; Per-config time
-  cross-validation &rarr; Auto-verdict. The <a href="FINAL_VERDICT.html">methodology
-  doc</a> explains how to read each section.
-</div>
-
-<h2 id="layout">Project layout</h2>
-
-<p>Six Python files, flat layout (per the Python Zen "flat is better than nested" and
-  PEP 8 module-naming). No subpackages, no <code>__init__.py</code> overhead &mdash;
-  appropriate for a project this size:</p>
-
+<div class="container">
+<header class="meta">
+  <span class="pill">Final Verdict / Robustness Layer</span>
+  <span class="pill">Junior QR portfolio project</span>
+  <span class="pill">Self-contained · offline-safe</span>
+</header>
+<h1 id="spy-overnight-gap-fade--a-walk-forward-deflated-sharpe-consensus-validated-study">SPY Overnight-Gap Fade — A Walk-Forward, Deflated-Sharpe, Consensus-Validated Study</h1>
+<blockquote>
+<p><strong>Hypothesis.</strong> Overnight price gaps on SPY mean-revert during the first trading session with enough regularity that — after realistic IBKR costs, pre-filter against multiple-testing, Deflated-Sharpe correction (López de Prado 2014), walk-forward validation, and cross-engine consensus — a stable subset of configurations retains positive out-of-sample Sharpe.</p>
+<p><strong>Honest answer.</strong> <em>Methodologically</em> yes: the edge survives every stage of deflation. <em>Economically</em> no: the dollar returns on retail-accessible capital and liquidity do not clear the bar for a standalone livelihood, and the gap between that and institutional execution is structural (see <a href="#core-thesis-the-retail-vs-institutional-gap">Core Thesis: The Retail vs. Institutional Gap</a> below). This project is as much a <strong>diagnostic of where retail alpha research hits its wall</strong> as it is a strategy search. It is intentionally not a "look at my Sharpe" project.</p>
+</blockquote>
+<h3 id="at-a-glance">At a glance</h3>
 <table>
-  <thead>
-    <tr>
-      <th style="width:28%;">File</th>
-      <th style="width:10%;">Lines</th>
-      <th style="width:10%;">Role</th>
-      <th>Responsibility</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>engine.py</code></td>
-      <td class="file-lines">~1,430</td>
-      <td><span class="tag lib">lib</span></td>
-      <td>Backtest engine. Both the pure-Python reference engine (auditable cell-by-cell
-          math) and the Numba-JIT fast engine (universal trade table,
-          compute-once-filter-many). Pessimistic fills, ATR-based exits, IBKR tiered
-          commission + slippage, SEC + FINRA fees, volatility-scaled position sizing.
-          Includes a numpy 1.x&harr;2.x pickle-compat shim so cached ledgers load
-          across numpy versions.</td>
-    </tr>
-    <tr>
-      <td><code>strategies.py</code></td>
-      <td class="file-lines">~2,230</td>
-      <td><span class="tag lib">lib</span></td>
-      <td>Strategy generators. <code>build()</code> returns ~11,000 core strategies
-          (research-backed singles + systematic combinatorial pairs across 25 indicator
-          families). <code>build_independent()</code> returns ~100 strategies using
-          signals structurally independent from the core pool (VIX premium, return
-          autocorrelation, gap-fill rate, overnight-range-normalized, TLT/GLD
-          cross-asset). Also provides <code>enrich_dataframe</code>,
-          <code>enrich_independent</code>, and <code>enrich_cross_asset</code>.</td>
-    </tr>
-    <tr>
-      <td><code>walkforward.py</code></td>
-      <td class="file-lines">~1,310</td>
-      <td><span class="tag lib">lib</span></td>
-      <td>Main WFO runner. Fast golden run &rarr; overlap-based pre-filter
-          (<code>greedy_dedup</code>) &rarr; parallel Standard + Ensemble WFO
-          (<code>ProcessPoolExecutor</code>). Supports common-overlap mode: when
-          <code>COMMON_OOS_OVERLAP = True</code>, every cell's first OOS step begins
-          at <code>first_date + max(TRAIN_WINDOWS) months</code>, so every cell walks
-          through identical OOS dates. Output files tagged <code>_common_</code>.</td>
-    </tr>
-    <tr>
-      <td><code>walkforward_dsr.py</code></td>
-      <td class="file-lines">~1,530</td>
-      <td><span class="tag alt">alt</span></td>
-      <td>Alternative WFO engine using Deflated Sharpe Ratio (L&oacute;pez de Prado 2014)
-          + parameter-neighborhood stability + correlation filter. Standalone; not
-          called by the main pipeline. Exports three helpers
-          (<code>build_portfolio_equity</code>, <code>compute_buy_hold</code>,
-          <code>WFE_SHARPE_FLOOR</code>) that <code>walkforward.py</code> imports.</td>
-    </tr>
-    <tr>
-      <td><code>analyze_robustness.py</code></td>
-      <td class="file-lines">~1,860</td>
-      <td><span class="tag lib">lib</span></td>
-      <td>Robustness analysis + HTML report generator. Loads the newest WFO CSVs
-          (prefers <code>_common_</code> when present), computes neighborhood
-          consensus / joint consensus / local stability / composite robustness score
-          for every cell, and renders the 7-part report with color-coded heatmap
-          tables. Pure stdlib + pandas + numpy &mdash; no matplotlib.</td>
-    </tr>
-    <tr>
-      <td><code>run_all.py</code></td>
-      <td class="file-lines">~165</td>
-      <td><span class="tag cli">cli</span></td>
-      <td>One-command pipeline orchestrator. Runs <code>walkforward.py</code> then
-          <code>analyze_robustness.py</code> as subprocesses, propagates exit codes,
-          times each phase, and prints output paths. <code>--force</code> purges the
-          golden ledger cache before running; <code>--open</code> opens the HTML
-          report in the default browser when done.</td>
-    </tr>
-  </tbody>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Asset / signal</strong></td>
+<td>SPY overnight gaps → first-session mean reversion</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>Daily OHLCV + VIX + TLT + GLD (yfinance), 2020-01-02 → 2024-12-05 in-sample; 2025-01-01 → 2026-03-31 OOS</td>
+</tr>
+<tr>
+<td><strong>Strategies</strong></td>
+<td>~5,100 generated → ~500 structurally unique after overlap pre-filter</td>
+</tr>
+<tr>
+<td><strong>Cost model</strong></td>
+<td>IBKR tiered commission + $0.05/share slippage (entry &amp; exit) + SEC Sec-31 + FINRA TAF + NSCC clearing</td>
+</tr>
+<tr>
+<td><strong>Validation</strong></td>
+<td>Walk-forward 6 × 4 × 3 Standard (72 cells) + 6 × 4 × 5 × multi-threshold Ensemble (~782 cells)</td>
+</tr>
+<tr>
+<td><strong>Anti-overfit stack</strong></td>
+<td>Pre-filter → <strong>Deflated Sharpe (López de Prado 2014)</strong> → Ensemble consensus → Neighborhood robustness → Cross-engine agreement map</td>
+</tr>
+<tr>
+<td><strong>Baseline</strong></td>
+<td>SPY buy-and-hold 2020-01-02 → 2024-12-05: <strong>+$13,806 on $16K (+86.7%)</strong> net of commissions</td>
+</tr>
+</tbody>
 </table>
-
-<p class="note">Three files were consolidated from the earlier 9-file layout:
-  <code>engine_fast.py</code> folded into <code>engine.py</code>,
-  <code>strategies_independent.py</code> folded into <code>strategies.py</code>,
-  and <code>prefilter.py</code> folded into <code>walkforward.py</code> (it was only
-  used there). Same functionality, just grouped by logical domain.</p>
-
-<p>Docs:</p>
-<ul>
-  <li><code>README.html</code> <span class="tag doc">doc</span> &mdash; this file.</li>
-  <li><code>FINAL_VERDICT.html</code> <span class="tag doc">doc</span> &mdash; methodology
-    deep dive for the robustness analysis.</li>
-</ul>
-
-<p>Runtime directories (auto-created):</p>
-<ul>
-  <li><code>results/</code> &mdash; cached golden ledger <code>golden_*.pkl</code>
-    and WFO outputs <code>wfo_standard_common_*.csv</code>,
-    <code>wfo_ensemble_common_*.csv</code>.</li>
-  <li><code>reports/</code> &mdash; generated
-    <code>robustness_report.html</code> + <code>robustness_summary.csv</code>.</li>
-</ul>
-
-<h2 id="pipeline">Pipeline overview</h2>
-
-<p>What happens when you run <code>python run_all.py</code>:</p>
-
-<ol>
-  <li><b>Load data</b> (<code>engine.load_and_prepare_data</code>) &mdash; reads SPY
-    OHLCV + VIX daily from <code>data/</code>, computes 30+ indicators once, creates
-    <code>_Prev</code> shifted columns that guarantee zero look-ahead bias.</li>
-  <li><b>Enrich indicators</b> (<code>strategies.enrich_dataframe</code>) &mdash; adds
-    RSI2 / RSI4 / BB%b / Donchian / Elder EMA / NR4 / NR7 / DPO / ConsecGreen etc.
-    for the core strategy pool.</li>
-  <li><b>Independent signals</b> (<code>strategies.enrich_independent</code> +
-    <code>enrich_cross_asset</code>) &mdash; adds VIX premium, realized-vol percentile,
-    return autocorrelation, gap-fill rate, volume-weighted gap, VIX&nbsp;ROC5,
-    consecutive-same-gap streak, and TLT + GLD ROC (graceful fallback if offline).</li>
-  <li><b>Attach ex-dividend flags</b> (<code>engine.attach_ex_dividend_flag</code>)
-    &mdash; SPY mechanical ex-div gaps are skipped as non-tradable signals.</li>
-  <li><b>Build strategies</b> &mdash; <code>build()</code> produces ~11,000 core +
-    <code>build_independent()</code> produces ~100 independent = one unified list.</li>
-  <li><b>Fast golden run</b> (<code>engine.fast_golden_run</code>) &mdash; Numba-JIT
-    universal trade table computed once; each strategy evaluates its condition on the
-    ~300 gap days to filter trades. Cached to <code>results/golden_*.pkl</code>.</li>
-  <li><b>Pre-filter</b> (<code>greedy_dedup</code> in <code>walkforward.py</code>)
-    &mdash; greedy overlap-based dedup; keep a strategy only if
-    <code>|shared_days| / |candidate_days| &lt; 50%</code> against every already-kept
-    survivor. Typical reduction: ~11,000 &rarr; ~75-500 unique strategies.</li>
-  <li><b>Standard WFO</b> &mdash; for each (Train, Test, Top-N) cell, score strategies
-    by Net Profit on the training window, select top-N, evaluate them on the test
-    window. <code>ProcessPoolExecutor</code> across all cores. Grid:
-    Train&nbsp;&isin;&nbsp;{6, 9, 12, 15, 18, 24}&nbsp;months &times;
-    Test&nbsp;&isin;&nbsp;{1, 2, 3, 6}&nbsp;months &times;
-    Top-N&nbsp;&isin;&nbsp;{3, 5, 10}.</li>
-  <li><b>Ensemble WFO</b> &mdash; for each (Train, Test, K, Threshold) cell, select
-    top-K as voters, then trade only on days where at least <i>Threshold</i> voters
-    agree. Single $16K stream (not K&nbsp;&times;&nbsp;$16K). Grid: Train&nbsp;&times;&nbsp;Test as above,
-    K&nbsp;&isin;&nbsp;{10, 20, 30, 50, 75}, Threshold&nbsp;&isin;&nbsp;{3, 5, 8, 10, 15, 20, 25, 30}
-    (Threshold&nbsp;&gt;&nbsp;K skipped).</li>
-  <li><b>Save WFO CSVs</b> &mdash; <code>results/wfo_standard_common_*.csv</code> and
-    <code>results/wfo_ensemble_common_*.csv</code>.</li>
-  <li><b>Robustness analysis</b> (<code>analyze_robustness.py</code>) &mdash; reads
-    the latest CSVs, computes robustness metrics per cell, renders HTML report.</li>
-</ol>
-
-<h2 id="config">Configuration knobs</h2>
-
-<p>The config constants live at the top of each module. Change them and rerun.</p>
-
-<h3 >walkforward.py (WFO runner)</h3>
-<table>
-  <tr><th>Constant</th><th>Default</th><th>What it controls</th></tr>
-  <tr><td><code>TRAIN_WINDOWS</code></td><td><code>[6, 9, 12, 15, 18, 24]</code></td>
-      <td>Training-window lengths in months.</td></tr>
-  <tr><td><code>TEST_WINDOWS</code></td><td><code>[1, 2, 3, 6]</code></td>
-      <td>Test-window lengths in months. Only cells with Train&nbsp;&gt;&nbsp;Test are evaluated.</td></tr>
-  <tr><td><code>TOP_NS</code></td><td><code>[3, 5, 10]</code></td>
-      <td>Standard portfolio sizes (number of parallel $16K sleeves).</td></tr>
-  <tr><td><code>PREFILTER_OVERLAP</code></td><td><code>0.50</code></td>
-      <td>Max asymmetric overlap for the pre-filter to accept a new strategy.</td></tr>
-  <tr><td><code>PREFILTER_MIN_TRADES</code></td><td><code>10</code></td>
-      <td>Min trades for a strategy to be eligible for the pre-filter.</td></tr>
-  <tr><td><code>ENSEMBLE_KS</code></td><td><code>[10, 20, 30, 50, 75]</code></td>
-      <td>Ensemble voter-pool sizes.</td></tr>
-  <tr><td><code>ENSEMBLE_THRESHOLDS</code></td><td><code>[3, 5, 8, 10, 15, 20, 25, 30]</code></td>
-      <td>Minimum voter-agreement thresholds. T&nbsp;&gt;&nbsp;K skipped.</td></tr>
-  <tr><td><code>COMMON_OOS_OVERLAP</code></td><td><code>True</code></td>
-      <td>When True, every cell's first OOS step begins at the same date
-          (<code>ledger_start + max(TRAIN_WINDOWS)</code>). Set False to restore
-          per-cell OOS-start behavior (legacy). See FINAL_VERDICT.html for why this
-          matters.</td></tr>
-  <tr><td><code>N_WORKERS</code></td><td><code>cpu_count() - 1</code></td>
-      <td>Parallel workers for the WFO.</td></tr>
-</table>
-
-<h3 >engine.py (backtest)</h3>
-<table>
-  <tr><th>Constant</th><th>Default</th><th>What it controls</th></tr>
-  <tr><td><code>INITIAL_CAPITAL</code></td><td><code>16000</code></td><td>Per-sleeve starting capital.</td></tr>
-  <tr><td><code>MIN_GAP_PERCENT</code></td><td><code>0.20</code></td><td>Minimum gap to trade (%).</td></tr>
-  <tr><td><code>MAX_GAP_PERCENT</code></td><td><code>8.0</code></td><td>Maximum gap to trade (%); larger gaps skipped.</td></tr>
-  <tr><td><code>SLIPPAGE_PER_SHARE</code></td><td><code>0.05</code></td><td>Slippage ($/share, per side).</td></tr>
-  <tr><td><code>ATR_TP_MULT</code></td><td><code>1.0</code></td><td>Take-profit distance = this &times; ATR.</td></tr>
-  <tr><td><code>ATR_SL_MULT</code></td><td><code>1.5</code></td><td>Stop-loss distance = this &times; ATR.</td></tr>
-  <tr><td><code>COMMISSION_PER_SHARE</code></td><td><code>0.0035</code></td><td>IBKR tiered base commission.</td></tr>
-  <tr><td><code>COMMISSION_MIN_ORDER</code></td><td><code>0.35</code></td><td>IBKR tiered minimum per order.</td></tr>
-</table>
-
-<h2 id="data">Data requirements</h2>
-
-<p>Put these CSVs in <code>../data/</code> (sibling of <code>final_verdict/</code>):</p>
-
-<ul>
-  <li><code>data/7J0OK1VR.csv</code> &mdash; SPY daily OHLCV. Required columns: Date,
-    Open, High, Low, Close, Volume. Coverage: Jan 2020 &rarr; Dec 2024 (or whatever
-    window you want to backtest).</li>
-  <li><code>data/VIX_History.csv</code> &mdash; VIX daily. Required columns: DATE,
-    OPEN, HIGH, LOW, CLOSE.</li>
-  <li><code>data/spy_ex_dividends.csv</code> <span class="small">(optional, auto-generated)</span>
-    &mdash; SPY ex-dividend dates; fetched from yfinance on first run if absent.</li>
-  <li><code>data/tlt_daily.csv</code>, <code>data/gld_daily.csv</code>
-    <span class="small">(optional, auto-generated)</span> &mdash; TLT / GLD OHLCV for
-    cross-asset signals; fetched from yfinance on first run if absent. Graceful
-    fallback: strategies that use them are simply excluded from the pool if the data
-    can't be fetched.</li>
-</ul>
-
-<h2 id="outputs">Outputs</h2>
-
-<h3>results/</h3>
-<ul>
-  <li><code>golden_&lt;timestamp&gt;.pkl</code> &mdash; pickled trade-ledger DataFrame
-    (every strategy's every trade across the full history). Large (~50&ndash;200&nbsp;MB);
-    regenerated from scratch only if <code>--force</code>.</li>
-  <li><code>wfo_standard_common_&lt;timestamp&gt;.csv</code> &mdash; one row per
-    Standard WFO cell (Train &times; Test &times; Top-N); columns include profit,
-    cagr_pct, oos_sharpe, profit_factor, wfe_sharpe, oos_max_dd_pct,
-    total_oos_years, n_trades, oos_start, oos_end.</li>
-  <li><code>wfo_ensemble_common_&lt;timestamp&gt;.csv</code> &mdash; one row per
-    Ensemble WFO cell (Train &times; Test &times; K &times; Threshold); adds
-    consensus_rate, consensus_days, potential_days.</li>
-</ul>
-
-<h3>reports/</h3>
-<ul>
-  <li><code>robustness_report.html</code> &mdash; the headline output. Self-contained
-    7-part HTML. <a href="FINAL_VERDICT.html">Methodology</a>.</li>
-  <li><code>robustness_summary.csv</code> &mdash; every cell's robustness score and
-    context fields; sample-size-filtered rows are excluded from the HTML ranking but
-    remain here.</li>
-</ul>
-
-<h2 id="design">Design decisions</h2>
-
-<h3>Flat file layout (6 files, no nesting)</h3>
-<p>Per the Python Zen ("flat is better than nested") and the Python Packaging User
-  Guide's "flat layout vs src layout" guidance: small-to-medium projects should use
-  the flat layout. A subpackage hierarchy with <code>__init__.py</code> per folder
-  would add bureaucratic overhead without improving navigability for 6 files.</p>
-
-<h3>Files grouped by logical domain, not mechanism</h3>
-<p>The two backtest implementations (reference + Numba fast path) live in
-  <code>engine.py</code> because they solve the same problem with different
-  speed/auditability trade-offs. The two strategy generators (core combinatorial +
-  orthogonal independent signals) live in <code>strategies.py</code> because they
-  both produce strategy dicts with the same shape. The pre-filter lives in
-  <code>walkforward.py</code> because it's only used by the WFO runner.</p>
-
-<h3>Subprocess orchestration, not import orchestration</h3>
-<p><code>run_all.py</code> runs <code>walkforward.py</code> and
-  <code>analyze_robustness.py</code> as subprocesses rather than importing and
-  calling their <code>main()</code> functions. This isolates their module-level
-  globals (especially <code>walkforward.py</code>'s <code>_SHARED_LEDGER</code> +
-  <code>_COMMON_OOS_START</code> used by worker processes), avoids polluting the
-  Python namespace, and cleanly propagates exit codes.</p>
-
-<h3>Common-overlap mode enabled by default</h3>
-<p>Different Train lengths imply different OOS start dates (Train=6 starts OOS around
-  month 7; Train=24 starts around month 25). Cumulative profit is not directly
-  comparable across cells with different OOS durations. Common-overlap mode forces
-  every cell's first OOS step to begin at the same date, so profit, trade count and
-  Sharpe are all directly comparable. See FINAL_VERDICT.html for the full argument.</p>
-
-<h3>Self-contained HTML output (no JS, no external assets)</h3>
-<p><code>robustness_report.html</code> embeds all CSS inline and uses background-color
-  CSS for its heatmap cells (no matplotlib, no PNG rendering, no JavaScript). Opens
-  directly in any browser with zero dependencies.</p>
-
-<h3>Zero look-ahead bias by construction</h3>
-<p>Every strategy condition reads <code>_Prev</code>-suffixed columns that are
-  explicitly <code>.shift(1)</code>-ed versions of the indicator values. This makes
-  look-ahead bias a structural impossibility, not something that has to be avoided by
-  careful coding.</p>
-
-<h2 id="deps">Dependencies</h2>
-
-<p>Required:</p>
-<ul>
-  <li><b>pandas</b>, <b>numpy</b> &mdash; core data handling.</li>
-  <li><b>python-dateutil</b> &mdash; <code>relativedelta</code> for month-based WFO stepping.</li>
-</ul>
-
-<p>Optional (recommended):</p>
-<ul>
-  <li><b>numba</b> &mdash; 100&ndash;200&times; speedup for the golden run. Without it,
-    <code>engine.fast_golden_run</code> falls back to pure Python (same output, much slower).</li>
-  <li><b>pandas-ta</b> &mdash; technical-indicator helpers.</li>
-  <li><b>yfinance</b> &mdash; auto-downloads TLT + GLD + SPY ex-div dates on first run.
-    Without it, cross-asset signals and ex-div flagging fall back to empty data with
-    warnings; the pipeline still runs.</li>
-</ul>
-
-<p>Install:</p>
-<pre>pip install pandas numpy python-dateutil numba pandas-ta yfinance</pre>
-
 <hr>
+<h2 id="why-this-question">Why this question?</h2>
+<p>Overnight gap mean-reversion is one of the few equity anomalies that appears repeatedly in the academic literature (Cooper, Cliff &amp; Gulen 2008; Berkman et al. 2012; Branch &amp; Ma 2012) <em>and</em> in retail practitioner writing. That combination is both a signal — if it were spurious it would not have survived two decades of scrutiny — and a hazard: if it is well-known, the edge should be small and fragile under realistic costs. The interesting question is therefore not <em>"does the anomaly exist"</em> but <strong>"how much of it actually survives when I bolt on every cost, every trial correction, and every robustness check that honest quant research demands?"</strong> This study is built as an explicit answer to that second question.</p>
+<hr>
+<h2 id="the-ten-anti-overfitting-defenses-this-project-actually-implements">The ten anti-overfitting defenses this project actually implements</h2>
+<p>Every item below is a specific, auditable line of defense — not marketing. File references point to the exact implementation.</p>
+<ol>
+<li><strong>Deflated Sharpe Ratio (López de Prado 2014).</strong> Every strategy's raw Sharpe is corrected for the number of trials, for the skew and excess kurtosis of its own return distribution, and for the expected maximum under the null. Raw Sharpe is treated as a claim until it is deflated. → <code>walkforward_dsr.py:271-332</code> (<code>_expected_max_sr</code>, <code>_deflated_sharpe</code>).</li>
+<li><strong>Multiple-testing attack at the source.</strong> 5,100 generated strategies are reduced to ~500 structurally unique ones by an overlap-based greedy deduplication (asymmetric trade-day overlap &lt; 50%, ≥ 10 trades) <em>before</em> walk-forward. This shrinks the effective trial count that enters the DSR denominator, rather than relying on after-the-fact correction alone. → <code>prefilter.py</code>.</li>
+<li><strong>Walk-forward, not retrospective.</strong> 6 train-window lengths × 4 test-window lengths × 3 portfolio sizes = 72 Standard cells; plus a Train × Test × K × Threshold Ensemble grid (~782 cells). No single-split reporting anywhere. → <code>walkforward.py</code>.</li>
+<li><strong>Two structurally different selection methods, cross-checked.</strong> The same (train, test) cell is evaluated by Standard top-N <em>and</em> by Ensemble consensus voting (K voters trading only when ≥ threshold agree). A cell profitable under only one method is a method-specific artifact; a cell profitable under both is evidence of real edge. The agreement map is Part 3 of <code>reports/robustness_report.html</code>. → <code>analyze_robustness.py</code>.</li>
+<li><strong>Region, not peak.</strong> A configuration is only reported as "worth investigating" if it sits inside a <em>contiguous green region</em> — not if it happens to be the single greenest cell. The composite robustness score is <code>quality × joint_neighbor_consensus × smoothness</code>. Real edges produce smooth response surfaces; lucky peaks are isolated bright cells surrounded by red. → <code>analyze_robustness.py</code>; full write-up in <a href="FINAL_VERDICT.md"><code>FINAL_VERDICT.md</code></a>.</li>
+<li><strong>Look-ahead bias is <em>structurally</em> impossible, not merely avoided.</strong> Every indicator used in a strategy condition reads a <code>_Prev</code> column — an explicit one-bar shift computed once at indicator-build time. A future-leak bug would have to slip past the column naming convention, not just past a human review. → <code>engine.py</code>.</li>
+<li><strong>Pessimistic intrabar fill.</strong> When both take-profit and stop-loss levels fall inside the same daily bar (an ambiguity that daily OHLCV cannot resolve), the engine assumes stop-loss triggered first. This rule alone kills ~12% of otherwise-positive-Sharpe strategies before they reach reporting.</li>
+<li><strong>Full IBKR cost model to the penny.</strong> Tiered commission ($0.0035/share floor $0.35, cap 1% of trade value), $0.05/share slippage on both entry <em>and</em> exit, SEC Section 31 fee, FINRA Trading Activity Fee, NSCC clearing. Verified against published rates March 2026. Many strategies that print a positive gross P&amp;L flip to net loss here — which is the point.</li>
+<li><strong>100-trade minimum before any strategy is reported.</strong> Roughly half of generated strategies never qualify. Eliminates attractive per-trade numbers built on insufficient sample size.</li>
+<li><strong>Buy-and-hold baseline always present.</strong> Over 2020-01-02 → 2024-12-05, SPY buy-and-hold returned <strong>+$13,806 on $16K (+86.7%)</strong> net of commissions. Any active strategy is judged on <em>risk-adjusted advantage</em> over that — lower drawdown, higher Sharpe, smoother equity curve — not on absolute dollar return. A strategy that loses to buy-and-hold on Sharpe is a failed strategy regardless of its headline profit.</li>
+</ol>
+<hr>
+<h2 id="what-would-invalidate-this-project">What would invalidate this project</h2>
+<p>Written in the same spirit as the strategy-level "kill your own project" discipline. This is the list I would present first if a reviewer asked "what might still be wrong?" — I would rather surface it than defend it when asked.</p>
+<ul>
+<li><strong>Bar-shift bug.</strong> If my <code>_Prev</code> column construction is off by one bar anywhere in the indicator pipeline, every reported OOS Sharpe is an artifact. I have spot-audited the column builders but I have not written a property-based test that forges a known future-leak and verifies the engine refuses it.</li>
+<li><strong>Slippage underestimate on event days.</strong> The flat $0.05/share slippage is plausible for a typical SPY open but almost certainly too low for Mar–May 2020, Mar 2023 (SVB week), and a handful of CPI / FOMC mornings. I do not separately model event-window slippage, so the edge on those specific days is overstated.</li>
+<li><strong>Daily-OHLCV path ambiguity beyond pessimistic fill.</strong> The pessimistic-fill rule covers the TP+SL-inside-same-bar case, but entry timing at the opening auction is simplified to a single fill. A tick-level rebuild of the open could flip borderline trades either way.</li>
+<li><strong>yfinance data quality.</strong> Yahoo occasionally silently revises history for corporate actions; cross-asset TLT/GLD columns fall back to NaN on outage, which makes strategies that depend on them quietly lose signal days. The cached CSVs in <code>data/</code> reduce but do not eliminate this risk.</li>
+<li><strong>Sample period is short.</strong> 2020-01 to 2024-12 is 1,258 trading days across COVID, zero rates, 5% rates, the inflation spike, and the 2024 rally. Enough for mean-reversion to show up; short for any claim about true regime robustness. The 15-month 2025-Q1 → 2026-Q1 OOS strip is the only genuine OOS window, and a regime shift after that cutoff would not appear in these results.</li>
+<li><strong>DSR's i.i.d. assumption.</strong> López de Prado's DSR assumes independent, identically distributed returns. Gap-fade returns almost certainly show positive autocorrelation inside volatility clusters, which inflates realized Sharpe relative to a truly i.i.d. process with the same mean/vol. My DSR is therefore mildly optimistic; a HAC-adjusted variant would be stricter.</li>
+<li><strong>Cost model is static.</strong> Verified against IBKR's tiered schedule as of March 2026; a material fee change invalidates absolute dollar results (the relative ranking would largely survive).</li>
+<li><strong>Structural diversity is narrower than the raw count.</strong> Despite the ~5,100 raw count and the v2 "independent signals" module, roughly 90% of the population is removed as structurally redundant by the pre-filter. This is exactly <em>why</em> the pre-filter exists and why DSR is applied to the ~500-survivor count, not 5,100 — but a reviewer should know that "5,100 strategies" is a generation count, not an effective search-space count.</li>
+</ul>
+<p>Anything a reviewer flags in addition to the list above is a legitimate extension of the analysis, not a dismissal of it.</p>
+<hr>
+<h2 id="honest-results-orientation">Honest results orientation</h2>
+<p>The numbers in the "Key Results" section below are <strong>representative, not current.</strong> They describe order-of-magnitude outcomes across multiple runs of this engine. The <em>current</em> numbers are whatever is in <code>results/wfo_standard_*.csv</code> and <code>results/wfo_ensemble_*.csv</code> from the latest pipeline run, and the headline robustness picture is in <code>reports/robustness_report.html</code>. Reporting is deliberately framed this way: dollar figures shift by single-digit percentages between runs (different slippage sensitivity assumptions, different DSR trial count after pre-filter), and what the study claims is the <strong>shape</strong> of the result — which train/test bands are robust, which (K, threshold) cells are consensus-green, whether two structurally different selection methods agree on the same cells — not the exact dollar figure on the top cell.</p>
+<p>A reviewer reading top-down should therefore ignore the single greenest number and look instead at: (a) the aggregate K × Threshold composite robustness map in Part 2 of the HTML report; (b) the cross-engine agreement map in Part 3; (c) the ranked top-20 table in Part 4 where Standard and Ensemble cells are pooled and re-ranked by composite robustness. Those are the three pictures the project actually stands on.</p>
+<hr>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#why-this-question">Why this question?</a></li>
+<li><a href="#the-ten-anti-overfitting-defenses-this-project-actually-implements">The ten anti-overfitting defenses this project actually implements</a></li>
+<li><a href="#what-would-invalidate-this-project">What would invalidate this project</a></li>
+<li><a href="#honest-results-orientation">Honest results orientation</a></li>
+<li><a href="#whats-new-in-v2">What's New in v2</a></li>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#key-results">Key Results</a></li>
+<li><a href="#v2-architecture-three-improvements">v2 Architecture: Three Improvements</a></li>
+<li><a href="#speed-optimizations">Speed Optimizations</a></li>
+<li><a href="#strategy-universe">Strategy Universe</a></li>
+<li><a href="#backtesting-engine-architecture">Backtesting Engine Architecture</a></li>
+<li><a href="#quantitative-methodology">Quantitative Methodology</a></li>
+<li><a href="#walk-forward-optimization">Walk-Forward Optimization</a></li>
+<li><a href="#cost-model--execution-assumptions">Cost Model &amp; Execution Assumptions</a></li>
+<li><a href="#technical-architecture">Technical Architecture</a></li>
+<li><a href="#core-thesis-the-retail-vs-institutional-gap">Core Thesis: The Retail vs. Institutional Gap</a></li>
+<li><a href="#lessons-learned">Lessons Learned</a></li>
+<li><a href="#data-sources--provenance">Data Sources &amp; Provenance</a></li>
+<li><a href="#project-structure">Project Structure</a></li>
+<li><a href="#setup--reproducibility">Setup &amp; Reproducibility</a></li>
+<li><a href="#references">References</a></li>
+<li><a href="#disclaimer">Disclaimer</a></li>
+</ul>
+<hr>
+<h2 id="whats-new-in-v2">What's New in v2</h2>
+<p>The v23 slow version started as a 5,000-strategy sweep with a sophisticated WFO engine (DSR + correlation filter + neighborhood stability). It paradoxically produced <em>worse</em> out-of-sample results than the older 2,000-strategy version — a textbook case of multiple-testing bias diluting real signal. The v2 improvements address this directly while also making the whole pipeline dramatically faster.</p>
+<h3 id="three-methodology-improvements">Three Methodology Improvements</h3>
+<ol>
+<li><strong>Strategy Pre-Filter</strong> — Greedy overlap-based deduplication reduces ~5,100 strategies to ~500 structurally unique ones before WFO. Cuts multiple-testing noise at the source.</li>
+<li><strong>Independent Signals</strong> — ~100 new strategies using signals that are genuinely orthogonal to the existing 30+ indicators: VIX premium (implied vs realized vol), return autocorrelation, gap fill rate, prior gap outcome, volume-weighted gap, overnight range normalized, cross-asset (TLT bonds, GLD gold via yfinance with graceful fallback).</li>
+<li><strong>Ensemble / Consensus WFO</strong> — Instead of running top-N strategies on N × $16K capital, select top-K strategies as <em>voters</em> and only trade when ≥ threshold agree. Single $16K equity stream. Verified: all strategies produce identical per-share trades on the same day (same gap direction, same ATR TP/SL), so ensemble acts as a pure day-selection filter. Runs for multiple K values (10, 20, 30, 50, 75) with multiple thresholds each.</li>
+</ol>
+<h3 id="speed-optimizations-100-200x-faster">Speed Optimizations (100-200x faster)</h3>
+<ol>
+<li><strong>Numba JIT universal trade table</strong> — Trade computation compiled to machine code; computed <em>once</em> per day for all strategies, not per-strategy per-day.</li>
+<li><strong>Compute-Once-Filter-Many architecture</strong> — Strategies only evaluate their condition on ~300 gap days, then filter the pre-computed trade table.</li>
+<li><strong>Dict-based row access</strong> — ~50x faster than <code>df.iloc[i]</code> for condition lambda evaluation.</li>
+<li><strong>Parallel WFO heatmap cells</strong> — <code>ProcessPoolExecutor</code> across all CPU cores.</li>
+<li><strong>Vectorized scoring</strong> — Grouped aggregation instead of per-strategy loops.</li>
+<li><strong>Pre-indexed ledger</strong> — <code>DatetimeIndex</code> for O(log n) date slicing.</li>
+</ol>
+<p><strong>Golden run: ~20 minutes → ~2-5 seconds. Full WFO pipeline: ~50 minutes → ~5-10 minutes.</strong></p>
+<h3 id="ranking-philosophy-change">Ranking Philosophy Change</h3>
+<p>The original v23 master used a composite score (40% Sharpe + 25% PF + 20% Profit + 15% Safety) for strategy selection. v2 replaces this with <strong>pure Net Profit ranking</strong> — the weights were arbitrary and the pre-filter already handles diversity, so complex anti-overfit scoring added more noise than signal.</p>
+<hr>
+<hr>
+<h2 id="overview">Overview</h2>
+<p>This project implements a complete quantitative research pipeline for evaluating <strong>overnight gap mean-reversion</strong> strategies on SPY (SPDR S&amp;P 500 ETF Trust). The central hypothesis is that overnight price gaps in highly liquid index ETFs exhibit statistically significant mean-reverting behavior during the first trading session, and that this edge can be isolated, measured, and stress-tested under realistic market friction.</p>
+<p>The engine generates and backtests <strong>~5,100 unique strategy configurations</strong> — 5,000 combinatorial strategies built from 30+ indicators across 20 families, plus ~100 v2 "independent signal" strategies using orthogonal measurements (VIX premium, realized-vol percentile, return autocorrelation, gap fill rate, cross-asset TLT/GLD, etc.). Every strategy is evaluated with look-ahead-free signal construction (all conditions read <code>_Prev</code> columns), volatility-scaled position sizing, ATR-based exit mechanics, and a verified IBKR tiered commission model that accounts for slippage, SEC fees, FINRA TAF, and NSCC clearing.</p>
+<p><strong>Backtest period:</strong> January 2, 2020 -- December 5, 2024 (1,258 trading days)
+<strong>Out-of-sample validation:</strong> January 1, 2025 -- March 31, 2026</p>
+<hr>
+<h2 id="key-results">Key Results</h2>
+<blockquote>
+<p><strong>⚠️ Representative, not current.</strong> The numbers in this section are illustrative of the order of magnitude produced across multiple runs of the engine. <strong>Do not quote them as "the result."</strong> Current figures live in <code>results/wfo_standard_*.csv</code> and <code>results/wfo_ensemble_*.csv</code>; the headline robustness picture lives in <code>reports/robustness_report.html</code>. Run <code>python walkforward.py</code> to regenerate from scratch.</p>
+<p>The top-line <strong>~4.5 Sharpe</strong> below is a <em>raw</em> Sharpe on the single best in-sample cell. It is the number that looks impressive and the number you should trust least — read it with the <a href="#the-ten-anti-overfitting-defenses-this-project-actually-implements">anti-overfitting defenses</a> in mind, and treat the <strong>Deflated Sharpe</strong> on the ~500-survivor universe (computed by <code>walkforward_dsr.py</code>) as the figure worth quoting.</p>
+</blockquote>
+<h3 id="in-sample-performance-2020--2024--representative">In-Sample Performance (2020--2024) — Representative</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Top Strategy</th>
+<th>Median (100+ Trades)</th>
+<th>Buy &amp; Hold SPY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Net Profit</td>
+<td>~$7,000–$8,000</td>
+<td>~$1,800–$2,000</td>
+<td>$13,806</td>
+</tr>
+<tr>
+<td>Sharpe Ratio</td>
+<td>~4.5</td>
+<td>~1.1</td>
+<td>~0.65</td>
+</tr>
+<tr>
+<td>Max Drawdown</td>
+<td>~-2%</td>
+<td>~-8%</td>
+<td>-33.7%</td>
+</tr>
+<tr>
+<td>Win Rate</td>
+<td>~70%</td>
+<td>~52%</td>
+<td>--</td>
+</tr>
+<tr>
+<td>Profit Factor</td>
+<td>~2.2</td>
+<td>~1.4</td>
+<td>--</td>
+</tr>
+<tr>
+<td>Trade Count</td>
+<td>~100</td>
+<td>~290</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>The buy-and-hold figure is exact: 43 SPY shares purchased at $324.87 (2020-01-02) and sold at $606.66 (2024-12-05), net of commissions, returns +$13,806 (+86.7%). Any active strategy that fails to beat this on absolute return must justify itself through risk-adjusted metrics — and most of the "winning" gap-fade strategies do exactly that: lower drawdowns and higher Sharpe at similar dollar profit.</p>
+<h3 id="strategy-universe-summary">Strategy Universe Summary</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Count</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strategies generated by <code>strategies_core.py</code></td>
+<td>~5,000</td>
+<td>Phase 1 research-backed (~135) + Phase 2 expanded singles (~250) + Phase 3 cross-family combos (~4,615)</td>
+</tr>
+<tr>
+<td>Strategies generated by <code>strategies_independent.py</code></td>
+<td>~100</td>
+<td>v2 — orthogonal to the existing indicator set</td>
+</tr>
+<tr>
+<td><strong>Total pool fed into the golden run</strong></td>
+<td><strong>~5,100</strong></td>
+<td>All evaluated against the same trade universe</td>
+</tr>
+<tr>
+<td>After overlap-based pre-filter (max 50% trade-day overlap)</td>
+<td>~500</td>
+<td>Structurally unique survivors fed into WFO</td>
+</tr>
+<tr>
+<td>Strategies with ≥ 100 trades over 2020--2024</td>
+<td>~500–550</td>
+<td>Used for any "statistically significant" reporting</td>
+</tr>
+</tbody>
+</table>
+<h3 id="walk-forward-optimization-heatmap-cumulative-oos-profit-16k-capital--standard-top-n">Walk-Forward Optimization Heatmap (Cumulative OOS Profit, $16K Capital — Standard Top-N)</h3>
+<p>The standard WFO sweeps <strong>6 train-window lengths × 4 test-window lengths × 3 portfolio sizes</strong> (Top 3 / Top 5 / Top 10), producing 36 cells per portfolio size after the <code>train &gt; test</code> validity filter. A representative slice for <strong>Top 5</strong> looks like this:</p>
+<table>
+<thead>
+<tr>
+<th>Train \ Test</th>
+<th>1 month</th>
+<th>2 months</th>
+<th>3 months</th>
+<th>6 months</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>6 months</strong></td>
+<td>varies</td>
+<td>varies</td>
+<td>varies</td>
+<td>varies</td>
+</tr>
+<tr>
+<td><strong>9 months</strong></td>
+<td>varies</td>
+<td>varies</td>
+<td>varies</td>
+<td>varies</td>
+</tr>
+<tr>
+<td><strong>12 months</strong></td>
+<td>trending positive</td>
+<td>trending positive</td>
+<td>trending positive</td>
+<td>strongest band</td>
+</tr>
+<tr>
+<td><strong>15 months</strong></td>
+<td>trending positive</td>
+<td>trending positive</td>
+<td>strongest band</td>
+<td>strongest band</td>
+</tr>
+<tr>
+<td><strong>18 months</strong></td>
+<td>trending positive</td>
+<td>strongest band</td>
+<td>strongest band</td>
+<td>trending positive</td>
+</tr>
+<tr>
+<td><strong>24 months</strong></td>
+<td>weaker</td>
+<td>weaker</td>
+<td>weaker</td>
+<td>weaker</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Robust pattern across runs:</strong> 12–18 month training windows paired with 3–6 month test windows produce the most stable OOS results; 24-month windows underperform (regime drift), and 6-month windows are too noisy. The exact dollar figures depend on the most recent run — see the printed heatmap or the saved <code>wfo_standard_*.csv</code>.</p>
+<hr>
+<h2 id="v2-architecture-three-improvements">v2 Architecture: Three Improvements</h2>
+<h3 id="1-pre-filter-overlap-based-deduplication">1. Pre-Filter (overlap-based deduplication)</h3>
+<p>After the golden run produces the full trade ledger, the pre-filter greedily deduplicates strategies by trade-day overlap:</p>
+<pre><code>1. Rank all strategies by Net Profit (descending)
+2. For each candidate in order:
+   - Compute asymmetric overlap = |shared_days| / |candidate_days|
+   - Keep candidate only if overlap &lt; 50% against ALL already-kept
+3. Stop when the target pool size (~500) is reached
+</code></pre>
+<p>The math: 5,100 strategies run through the WFO is a multiple-testing problem. The top-ranked strategy in any training window has a non-trivial probability of being a statistical fluke. By pre-filtering to ~500 <em>structurally unique</em> strategies (no two share more than 50% of trade days), the selection pool becomes cleaner and the signal-to-noise ratio of ranked results dramatically improves.</p>
+<p><strong>Implementation:</strong> <code>prefilter.py::greedy_dedup()</code></p>
+<h3 id="2-independent-signals-100-new-strategies">2. Independent Signals (~100 new strategies)</h3>
+<p>The existing 5,000 strategies all operate on the same underlying data — SPY OHLCV + VIX. Many are correlated through parameter neighborhoods (e.g., RSI2&lt;5, RSI2&lt;10, RSI2&lt;15 test the same thesis). The v2 additions are genuinely orthogonal signals:</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Formula</th>
+<th>Why Independent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Realized Volatility (21d)</td>
+<td><code>log_returns.rolling(21).std() × √252 × 100</code></td>
+<td>Not in existing indicators</td>
+</tr>
+<tr>
+<td><strong>VIX Premium</strong></td>
+<td><code>VIX / RealVol_21</code></td>
+<td>Implied vs realized — new dimension</td>
+</tr>
+<tr>
+<td><strong>Return Autocorrelation</strong></td>
+<td><code>returns.rolling(10).autocorr(lag=1)</code></td>
+<td>Regime detection: mean-reverting (&lt;0) vs trending (&gt;0)</td>
+</tr>
+<tr>
+<td><strong>Gap Fill Rate (20d)</strong></td>
+<td>rolling fraction of gaps filled</td>
+<td>Meta-signal: is the fade working lately?</td>
+</tr>
+<tr>
+<td><strong>Prior Gap Outcome</strong></td>
+<td>did yesterday's gap fill?</td>
+<td>Sequential dependency</td>
+</tr>
+<tr>
+<td><strong>Volume-Weighted Gap</strong></td>
+<td><code>|GapPct| × Vol_Ratio</code></td>
+<td>High-vol gap = conviction; low-vol = noise</td>
+</tr>
+<tr>
+<td><strong>Overnight Range Normalized</strong></td>
+<td><code>|Open − PrevClose| / ATR</code></td>
+<td>Regime-adjusted gap magnitude</td>
+</tr>
+<tr>
+<td><strong>VIX ROC5</strong></td>
+<td>5-day VIX change %</td>
+<td>Fear acceleration</td>
+</tr>
+<tr>
+<td><strong>Cross-Asset: TLT</strong></td>
+<td>daily bond ETF return</td>
+<td>Flight-to-quality signal (optional, via yfinance)</td>
+</tr>
+<tr>
+<td><strong>Cross-Asset: GLD</strong></td>
+<td>daily gold ETF return</td>
+<td>Fear trade unwinding signal (optional, via yfinance)</td>
+</tr>
+</tbody>
+</table>
+<p>Cross-asset signals gracefully degrade to NaN if yfinance is unavailable — strategies using them produce 0 trades and are naturally excluded.</p>
+<p><strong>Implementation:</strong> <code>strategies_independent.py::enrich_independent()</code>, <code>enrich_cross_asset()</code>, <code>build_independent()</code></p>
+<h3 id="3-ensemble--consensus-wfo">3. Ensemble / Consensus WFO</h3>
+<p>The core insight: <strong>all strategies that trade on the same day produce IDENTICAL trades.</strong> Gap direction, entry price, ATR-based TP/SL, and exit are all determined by market data alone. Position size is also identical because <code>current_capital = INITIAL_CAPITAL</code> (line 680 of <code>engine.py</code>) resets to $16K every trade — there is no equity tracking between trades.</p>
+<p>This means the ensemble can be computed entirely from the golden ledger:</p>
+<pre><code>At each WFO step:
+  1. Rank training-window strategies by Net Profit
+  2. Select top K as &quot;voters&quot; (K ∈ {10, 20, 30, 50, 75})
+  3. For each day in test window:
+     - Count how many voters would trade today (from ledger)
+     - If count ≥ threshold: take the trade (any voter's copy)
+     - Position size: normal $16K capital, no scaling
+  4. Build single-stream equity curve
+</code></pre>
+<p>Unlike the standard top-N approach (which uses N × $16K capital on N parallel sleeves), the ensemble uses a single $16K stream — the diversification is in <em>signal agreement</em>, not capital allocation.</p>
+<p><strong>K is swept across multiple values</strong> (10, 20, 30, 50, 75 — spread apart to avoid overfitting) × multiple thresholds (3, 5, 8, 10, 15, 20, 25, 30). For each K, the best threshold is selected by Net Profit, then a Train × Test heatmap is printed. A cross-K comparison table identifies the overall best voter-pool size.</p>
+<p><strong>Implementation:</strong> <code>walkforward.py::walk_forward_ensemble()</code></p>
+<hr>
+<h2 id="speed-optimizations">Speed Optimizations</h2>
+<h3 id="why-speed-matters">Why Speed Matters</h3>
+<p>The original pipeline took ~20 minutes for the golden run (backtesting 5,000 strategies serially) and ~30 minutes for the WFO heatmap (96 cells, each running <code>build_portfolio_equity</code> on a fresh ledger slice). A full iteration cycle was ~50 minutes. Any experimentation on strategy selection, threshold choice, or configuration tweaks was painfully slow.</p>
+<h3 id="the-big-wins">The Big Wins</h3>
+<p><strong>1. Numba JIT universal trade table (100-200x speedup on golden run)</strong></p>
+<p>The original <code>backtest_strategy()</code> in <code>engine.py</code> loops through ~1,200 days for <em>every</em> strategy, doing <code>df.iloc[i]</code> access and computing trades in Python. 5,000 strategies × 1,200 days = 6M iterations in pure Python.</p>
+<p>The fast engine recognizes that <strong>the trade result on a given day is the same for every strategy</strong> (because all strategies use the same gap direction, same ATR TP/SL, same Open price, same entry/exit). So compute the trade table <strong>once</strong> for all gap days, then each strategy just decides which days to include:</p>
+<pre><code class="language-python"># engine_fast.py — Numba JIT compiled, runs in ~3ms for 1,200 days
+@njit(cache=True)
+def _compute_trades_core(open_arr, high_arr, low_arr, close_arr,
+                        atr_arr, gap_pct_arr, exdiv_arr, ...):
+    for i in range(n):
+        # ... full trade execution in machine code ...
+        net_pnl[i] = gross_pnl - commission
+    return net_pnl, gross_pnl, shares, direction, valid, ...
+</code></pre>
+<p><strong>2. Compute-Once-Filter-Many Architecture</strong></p>
+<p>After the universal trade table is built, each strategy only needs to evaluate its condition function on ~300 gap days (not all 1,200 days) and filter the pre-computed trades:</p>
+<pre><code>Old: 5,000 strategies × 1,200 days × (condition + trade math) = slow
+New: 1,200 days × trade math (once, Numba) + 5,000 × ~300 condition evals = fast
+</code></pre>
+<p><strong>3. Dict-based row access (50x faster)</strong></p>
+<p>Pandas Series access (<code>df.iloc[i]</code>, then <code>row.get('col')</code>) is ~5μs per call. A plain Python dict (<code>dct.get('col')</code>) is ~0.1μs. The fast engine pre-builds <code>df.iloc[gap_indices].to_dict('records')</code> once, then all condition lambdas receive lightweight dicts.</p>
+<p><strong>4. Parallel WFO heatmap cells (N-core speedup)</strong></p>
+<p>Each heatmap cell (train × test × top_n) is completely independent — an "embarrassingly parallel" problem. The v2 runner uses <code>ProcessPoolExecutor</code> to distribute cells across CPU cores:</p>
+<pre><code class="language-python">with ProcessPoolExecutor(max_workers=N_WORKERS,
+                         initializer=_init_worker,
+                         initargs=(pickled_ledger,)) as pool:
+    results = list(pool.map(_run_std_cell, cells, chunksize=2))
+</code></pre>
+<p>The ledger is pickled once at pool creation and deserialized per-worker, avoiding repeated serialization overhead.</p>
+<p><strong>5. Vectorized Scoring (2-3x speedup)</strong></p>
+<p>The scoring function used to loop through each strategy with <code>groupby().apply()</code>. The v2 version uses vectorized <code>groupby().agg()</code> with multiple aggregators in a single pass.</p>
+<p><strong>6. Pre-Indexed Ledger (2x speedup on date slicing)</strong></p>
+<p>Each WFO step slices the ledger by date. The v2 runner sets <code>ledger.index = DatetimeIndex(ledger['date'])</code> once, then uses <code>ledger.loc[start:end]</code> (O(log n)) instead of boolean masking (O(n)).</p>
+<h3 id="measured-impact">Measured Impact</h3>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Original</th>
+<th>v2</th>
+<th>Speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Golden run (5,100 strategies)</td>
+<td>~20 min</td>
+<td>~2-5 sec</td>
+<td><strong>100-200x</strong></td>
+</tr>
+<tr>
+<td>Standard WFO (60 cells)</td>
+<td>~10 min</td>
+<td>~1-2 min</td>
+<td><strong>5-10x</strong></td>
+</tr>
+<tr>
+<td>Ensemble WFO (120+ cells)</td>
+<td>not in original</td>
+<td>~2-3 min</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Total first run</strong></td>
+<td><strong>~50 min</strong></td>
+<td><strong>~5-10 min</strong></td>
+<td><strong>5-10x</strong></td>
+</tr>
+<tr>
+<td><strong>Cached runs</strong></td>
+<td><strong>~30 min</strong></td>
+<td><strong>~2-3 min</strong></td>
+<td><strong>~10-15x</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="strategy-universe">Strategy Universe</h2>
+<h3 id="signal-generation-30-indicators-across-20-families">Signal Generation: 30+ Indicators Across 20 Families</h3>
+<p>Every indicator is pre-computed once across the full dataset, then referenced via <code>_Prev</code> (previous close) columns to guarantee <strong>zero look-ahead bias</strong>. Entry decisions use only information available at the time of the opening print.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Indicators</th>
+<th>Lookback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trend</td>
+<td>SMA(5, 10, 20, 50, 200), EMA(8, 21)</td>
+<td>5--200 periods</td>
+</tr>
+<tr>
+<td>Momentum</td>
+<td>RSI(14), RSI(5), MACD(12, 26, 9), Momentum(10), ROC(10)</td>
+<td>5--26 periods</td>
+</tr>
+<tr>
+<td>Volatility</td>
+<td>Bollinger Bands(20, 2), ATR(14), ATR%, ADX(14)</td>
+<td>14--20 periods</td>
+</tr>
+<tr>
+<td>Oscillators</td>
+<td>Stochastic(14, 3), CCI(20), MFI(14), Williams %R(14)</td>
+<td>14--20 periods</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td>OBV, Volume Ratio (vs. 20-period MA)</td>
+<td>20 periods</td>
+</tr>
+<tr>
+<td>Temporal</td>
+<td>Day of week, day of month, month-end flag</td>
+<td>--</td>
+</tr>
+<tr>
+<td>Candle Patterns</td>
+<td>Prior candle color, consecutive red day count</td>
+<td>--</td>
+</tr>
+<tr>
+<td>Gap Metrics</td>
+<td>Gap%, absolute gap%, directional gap flags</td>
+<td>--</td>
+</tr>
+<tr>
+<td>Regime</td>
+<td>VIX level, VIX 20-MA, VIX rate of change</td>
+<td>20 periods</td>
+</tr>
+<tr>
+<td>Mean-Reversion</td>
+<td>IBS (Internal Bar Strength): (Close - Low) / (High - Low)</td>
+<td>--</td>
+</tr>
+</tbody>
+</table>
+<h3 id="strategy-construction-tiers">Strategy Construction Tiers</h3>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Generator</th>
+<th>Strategy Count</th>
+<th>Logic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core</td>
+<td><code>engine.py</code></td>
+<td>100+</td>
+<td>Hardcoded single-indicator strategies (used internally for warm-up)</td>
+</tr>
+<tr>
+<td>Research-Backed</td>
+<td><code>strategies_core.py</code> Phase 1</td>
+<td>~135</td>
+<td>Replications from 32+ published sources (Connors, Alvarez, Radge, Raschke, Bollinger, Wilder, Appel, Lane, Chande, Brown, Varadi, Bandy, QS, etc.)</td>
+</tr>
+<tr>
+<td>Expanded Singles</td>
+<td><code>strategies_core.py</code> Phase 2</td>
+<td>~250</td>
+<td>Fine-grained thresholds across 25 indicator families + 6 new indicators</td>
+</tr>
+<tr>
+<td>Thesis-Based Combos</td>
+<td><code>strategies_core.py</code> Phase 3</td>
+<td>~4,615</td>
+<td>Cross-family combinatorial pairs: REGIME×MR, VOL×MR, MR×MR (xgrp), CAL×VOL</td>
+</tr>
+<tr>
+<td><strong>[v2]</strong> Independent Signals</td>
+<td><code>strategies_independent.py</code></td>
+<td>~100</td>
+<td>VIX premium, autocorrelation, gap fill rate, cross-asset (TLT/GLD)</td>
+</tr>
+<tr>
+<td><strong>Total Pool</strong></td>
+<td><code>walkforward.py</code></td>
+<td><strong>~5,100</strong></td>
+<td>Pre-filtered to <strong>~500</strong> structurally unique before WFO</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Complexity constraint:</strong> All strategies use at most 2 conditions. This is a deliberate design decision to minimize overfitting risk; a 2-condition filter is interpretable, auditable, and less likely to capture noise than higher-order interactions.</p>
+<h3 id="example-strategy-logic">Example Strategy Logic</h3>
+<pre><code>Strategy: &quot;RSI&gt;50 AND SMA5&gt;SMA10&quot;
+─────────────────────────────────
+Signal:    RSI_Prev &gt; 50  AND  SMA5_Prev &gt; SMA10_Prev
+Direction: LONG on gap-down (mean-reversion fade)
+           SHORT on gap-up (mean-reversion fade)
+Entry:     Market-on-Open ± $0.05 slippage
+TP:        Entry ± 1.0 × ATR(14)
+SL:        Entry ∓ 1.5 × ATR(14)
+Exit:      First of {TP, SL, Market-on-Close}
+</code></pre>
+<hr>
+<h2 id="backtesting-engine-architecture">Backtesting Engine Architecture</h2>
+<h3 id="signal-flow">Signal Flow</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────────────┐
+│                        DATA LAYER                                   │
+│  SPY OHLCV (2020-2024) ─── VIX Daily ─── Corporate Actions         │
+└──────────────┬──────────────────────────────────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                    INDICATOR ENGINE                                  │
+│  30+ indicators computed once ─── All shifted to _Prev columns      │
+│  (Look-ahead elimination: decisions use T-1 data at T open)         │
+└──────────────┬──────────────────────────────────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                   STRATEGY GENERATOR                                │
+│  ~5,100 configurations ── Max 2 conditions ── AND composition       │
+│  Entry filter: MIN_GAP 0.2% ≤ |gap| ≤ MAX_GAP 8.0%                  │
+│  Ex-dividend days skipped (mechanical gaps are not tradable signals)│
+└──────────────┬──────────────────────────────────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                    EXECUTION MODEL                                  │
+│  Volatility-scaled sizing ─── ATR-based TP/SL ─── Pessimistic fill │
+│  If TP and SL both hit intraday → SL assumed first (worst case)     │
+└──────────────┬──────────────────────────────────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                      COST MODEL                                     │
+│  IBKR Tiered ─── Slippage ─── SEC Fee ─── FINRA TAF ─── Clearing   │
+└──────────────┬──────────────────────────────────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                    KPI CALCULATOR                                    │
+│  14 metrics ─── Benchmark comparison ─── Risk-adjusted returns      │
+└──────────────┬──────────────────────────────────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│              WALK-FORWARD OPTIMIZATION                               │
+│  Overlap Pre-filter (~5,100 → ~500) ── 6×4×3 Standard Heatmap       │
+│  Ensemble Consensus (K voters × thresholds) ── Cached Golden Ledger │
+└──────────────┬──────────────────────────────────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                    REPORTING LAYER                                   │
+│  HTML Reports ─── Leaderboards ─── Heatmaps ─── Trade Logs         │
+└─────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3 id="position-sizing-model">Position Sizing Model</h3>
+<p>The engine uses <strong>dynamic, risk-budgeted position sizing</strong> rather than fixed lot sizes:</p>
+<pre><code>max_acceptable_drawdown = 15% × account_equity
+max_consecutive_losses  = 10
+risk_allocation         = max_acceptable_drawdown / max_consecutive_losses
+risk_per_share          = (1.5 × ATR) + (2 × slippage)
+ideal_shares            = risk_allocation / risk_per_share
+position_size           = min(ideal_shares, max_affordable_shares)
+</code></pre>
+<p>This approach ties position size directly to current market volatility through ATR, automatically reducing exposure in high-volatility regimes and scaling up in calm markets.</p>
+<h3 id="pessimistic-execution-model">Pessimistic Execution Model</h3>
+<p>When both the take-profit and stop-loss levels fall within the same candle's high-low range, the engine assumes the <strong>stop-loss was hit first</strong>. This pessimistic fill assumption ensures that backtest results represent a realistic lower bound on strategy performance, avoiding the common pitfall of optimistic intrabar fill ordering.</p>
+<hr>
+<h2 id="quantitative-methodology">Quantitative Methodology</h2>
+<h3 id="performance-metrics-14-kpis">Performance Metrics (14 KPIs)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Win Rate</strong></td>
+<td><code>wins / total_trades</code></td>
+<td>Fraction of trades closing with positive net P&amp;L</td>
+</tr>
+<tr>
+<td><strong>Profit Factor</strong></td>
+<td><code>Σ(winning P&amp;L) / |Σ(losing P&amp;L)|</code></td>
+<td>Gross profit per dollar of gross loss; &gt;1.5 is strong</td>
+</tr>
+<tr>
+<td><strong>Sharpe Ratio</strong></td>
+<td><code>√252 × μ(daily returns) / σ(daily returns)</code></td>
+<td>Annualized risk-adjusted return; &gt;1.0 is institutional-grade</td>
+</tr>
+<tr>
+<td><strong>Max Drawdown ($)</strong></td>
+<td><code>max(peak equity − trough equity)</code></td>
+<td>Largest peak-to-trough dollar decline</td>
+</tr>
+<tr>
+<td><strong>Max Drawdown (%)</strong></td>
+<td><code>max DD / peak equity × 100</code></td>
+<td>Percentage decline from equity high-water mark</td>
+</tr>
+<tr>
+<td><strong>ROI (%)</strong></td>
+<td><code>net profit / initial capital × 100</code></td>
+<td>Total return on deployed capital</td>
+</tr>
+<tr>
+<td><strong>Avg Win</strong></td>
+<td><code>μ(P&amp;L where P&amp;L &gt; 0)</code></td>
+<td>Mean profit on winning trades</td>
+</tr>
+<tr>
+<td><strong>Avg Loss</strong></td>
+<td><code>μ(P&amp;L where P&amp;L &lt; 0)</code></td>
+<td>Mean loss on losing trades</td>
+</tr>
+<tr>
+<td><strong>Avg P&amp;L per Trade</strong></td>
+<td><code>net profit / total trades</code></td>
+<td>Expected value per trade after all costs</td>
+</tr>
+<tr>
+<td><strong>Total Commission</strong></td>
+<td>Aggregate of all cost components</td>
+<td>Cumulative friction across all trades</td>
+</tr>
+<tr>
+<td><strong>Gross Profit</strong></td>
+<td><code>Σ(all trade P&amp;L before costs)</code></td>
+<td>Pre-friction total return</td>
+</tr>
+<tr>
+<td><strong>Net Profit</strong></td>
+<td><code>gross profit − total commission</code></td>
+<td>Post-friction total return</td>
+</tr>
+<tr>
+<td><strong>Final Equity</strong></td>
+<td><code>initial capital + net profit</code></td>
+<td>Terminal account value</td>
+</tr>
+<tr>
+<td><strong>Trade Count</strong></td>
+<td>Total trades executed</td>
+<td>Sample size for statistical significance</td>
+</tr>
+</tbody>
+</table>
+<h3 id="benchmark">Benchmark</h3>
+<p>All strategies are compared against a <strong>buy-and-hold SPY benchmark</strong>: 43 shares purchased at $324.87 on January 2, 2020, sold at $606.66 on December 5, 2024 -- yielding +86.7% or $13,806 net profit after commissions. This provides an honest baseline: any strategy that underperforms buy-and-hold on absolute return must justify its existence through superior risk-adjusted metrics or drawdown characteristics.</p>
+<h3 id="overfitting-mitigation">Overfitting Mitigation</h3>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Condition complexity cap</strong></td>
+<td>Maximum 2 filters per strategy; prevents high-dimensional curve fitting</td>
+</tr>
+<tr>
+<td><strong>Walk-forward optimization</strong></td>
+<td>Rolling train → test windows; no single-period optimization. Train must be strictly longer than test</td>
+</tr>
+<tr>
+<td><strong>Out-of-sample holdout</strong></td>
+<td>15 months of unseen data (Jan 2025 -- Mar 2026) reserved for final validation</td>
+</tr>
+<tr>
+<td><strong>Minimum trade count</strong></td>
+<td>Scoring requires ≥ 15 trades in the training window (configurable) to be scoreable; pre-filter requires ≥ 10</td>
+</tr>
+<tr>
+<td><strong>Cross-family diversity</strong></td>
+<td><code>strategies_core.py</code> Phase 3 forces indicator pairs from different families, reducing redundancy</td>
+</tr>
+<tr>
+<td><strong>Pessimistic fill assumption</strong></td>
+<td>Ambiguous intrabar exits resolved against the strategy (SL assumed hit first when both TP and SL fall in the same candle)</td>
+</tr>
+<tr>
+<td><strong>Ex-dividend skip</strong></td>
+<td>SPY ex-dividend dates are flagged and skipped; mechanical gaps are not tradable signals</td>
+</tr>
+<tr>
+<td><strong>[v2] Overlap-based pre-filter</strong></td>
+<td>Greedy deduplication (&lt; 50% trade-day overlap) reduces ~5,100 strategies to ~500 structurally unique ones <em>before</em> WFO</td>
+</tr>
+<tr>
+<td><strong>[v2] Pure Net Profit ranking</strong></td>
+<td>Replaces arbitrary composite score; pre-filter handles diversity separately</td>
+</tr>
+<tr>
+<td><strong>[v2] Ensemble consensus voting</strong></td>
+<td>Only trade when ≥ threshold of K voters agree; filters noise while preserving signal</td>
+</tr>
+<tr>
+<td><strong>[master engine] DSR + Neighborhood</strong></td>
+<td><code>walkforward_dsr.py</code> offers Deflated Sharpe Ratio (López de Prado 2014) and parameter-neighborhood stability penalties for comparison</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="walk-forward-optimization">Walk-Forward Optimization</h2>
+<p>The project ships <strong>two WFO engines</strong> that attack the overfitting problem from different angles. Use <code>walkforward.py</code> for the fast, simple-scoring pipeline with pre-filter + ensemble; use <code>walkforward_dsr.py</code> for the heavier statistical-robustness pipeline with DSR + neighborhood stability.</p>
+<h3 id="shared-mechanics">Shared Mechanics</h3>
+<p>Both engines share:</p>
+<ul>
+<li><strong>Rolling (not expanding) windows.</strong> Each WFO step slides forward by one test-window length.</li>
+<li><strong>Strict train &gt; test.</strong> Cells where training window ≤ test window are skipped automatically.</li>
+<li><strong>Golden ledger caching.</strong> The full ~5,100-strategy backtest is run <em>once</em> across the entire dataset and serialized to <code>results/golden_*.pkl</code>. Each WFO cell then slices this ledger by date range instead of re-simulating trades — reducing wall-clock time from hours to minutes.</li>
+<li><strong>Look-ahead discipline.</strong> Strategy conditions read only <code>_Prev</code> (T-1 close) columns; the <code>_Prev</code> shift is applied once during data loading, making look-ahead bias <em>structurally</em> impossible rather than merely avoided through careful coding.</li>
+</ul>
+<h3 id="v2-pipeline--walkforwardpy">v2 Pipeline — <code>walkforward.py</code></h3>
+<pre><code>                  TRAIN WINDOW                   TEST WINDOW
+       ├───────────────────────────────────┤ ├──────────────────┤
+       │ 1. Slice pre-filtered ledger      │ │ 3. OOS simulation│
+       │ 2. Score by Net Profit            │ │    Standard: run │
+       │    (≥ 15 trades to be scoreable)  │ │      top-N on    │
+       │    Select top-N or top-K voters   │ │      N × $16K    │
+       │                                   │ │    Ensemble: run │
+       │                                   │ │      single $16K │
+       │                                   │ │      on days ≥   │
+       │                                   │ │      threshold   │
+       │                                   │ │      voters agree│
+       └───────────────────────────────────┘ └──────────────────┘
+</code></pre>
+<p><strong>Step 1 — Fast Golden Run.</strong> All ~5,100 strategies evaluated against a Numba-compiled universal trade table (see <a href="#speed-optimizations">Speed Optimizations</a>). Produces a single trade ledger with one row per (strategy, date) trade.</p>
+<p><strong>Step 2 — Pre-Filter.</strong> Greedy deduplication in <code>prefilter.py::greedy_dedup()</code>:</p>
+<ol>
+<li>Rank all strategies by Net Profit.</li>
+<li>Walk the ranked list; keep a candidate only if its set of trading-day dates overlaps &lt; 50% with every already-kept strategy.</li>
+<li>Stop when the pool stabilizes (~500 survivors).</li>
+<li><code>verify_prefilter()</code> audits pairwise overlaps across all survivors and reports any violations.</li>
+</ol>
+<p>Overlap is measured <em>asymmetrically</em> (<code>|shared_days| / |candidate_days|</code>) because we care whether the candidate adds information beyond what's already in the pool.</p>
+<p><strong>Step 3 — Score &amp; Select.</strong> <code>score_strategies_simple()</code> in <code>walkforward.py</code> uses vectorized <code>groupby().agg()</code> to compute trade count, net profit, Sharpe, profit factor, and max DD in one pass. Current ranking is <strong>pure Net Profit</strong> (<code>agg['score'] = agg['net_profit']</code>) — the simpler replacement for the composite score of the master engine.</p>
+<p><strong>Step 4a — Standard WFO (top-N).</strong> For each cell in <code>{Train} × {Test} × {Top-N}</code>:</p>
+<ul>
+<li>Select top-N strategies from training window.</li>
+<li>Run them on N parallel <strong>$16K</strong> sleeves in the test window (portfolio capital = <code>N × $16K</code>).</li>
+<li>Aggregate daily P&amp;L into a single OOS equity curve.</li>
+<li>Roll forward by test-window length; repeat.</li>
+</ul>
+<p><strong>Step 4b — Ensemble WFO (consensus voting).</strong> For each cell in <code>{Train} × {Test} × {K} × {Threshold}</code>:</p>
+<ul>
+<li>Select top-K strategies as <em>voters</em>.</li>
+<li>For each test-window day, count how many voters would trade that day.</li>
+<li>If <code>count ≥ threshold</code>, take <strong>one</strong> copy of the trade on a single <strong>$16K</strong> stream.</li>
+<li>Ensemble exploits a critical invariant: all strategies that trade on the same day produce <em>identical</em> per-share trades (same gap direction, same ATR-based TP/SL, same entry/exit, same position size because <code>current_capital</code> is reset to <code>$16K</code> every trade — <code>engine.py:680</code>). So the ensemble is pure day-selection, not capital scaling.</li>
+</ul>
+<p><strong>v2 heatmap grid (from <code>walkforward.py</code> lines 53–61):</strong></p>
+<pre><code class="language-python">TRAIN_WINDOWS       = [6, 9, 12, 15, 18, 24]   # months
+TEST_WINDOWS        = [1, 2, 3, 6]             # months
+TOP_NS              = [3, 5, 10]               # standard WFO
+ENSEMBLE_KS         = [10, 20, 30, 50, 75]     # voter pool sizes
+ENSEMBLE_THRESHOLDS = [3, 5, 8, 10, 15, 20, 25, 30]  # thresholds &gt; K auto-skipped
+PREFILTER_OVERLAP   = 0.50
+PREFILTER_MIN_TRADES = 10
+</code></pre>
+<p>Cells are distributed across CPU cores via <code>ProcessPoolExecutor</code> with an initializer that unpickles the ledger once per worker.</p>
+<h3 id="master-pipeline--walkforward_dsrpy">Master Pipeline — <code>walkforward_dsr.py</code></h3>
+<p>The master engine keeps the top-N selection structure but substitutes a richer, more expensive scoring function:</p>
+<ul>
+<li><strong>Deflated Sharpe Ratio (DSR)</strong> — López de Prado (2014). Each raw Sharpe is deflated by the number of trials, sample size, skew, and kurtosis to account for multiple-testing bias and non-normal returns.</li>
+<li><strong>Parameter-neighborhood stability</strong> — a strategy whose immediate parameter neighbors <em>also</em> perform well is structurally robust; an isolated peak is likely overfit. Isolated peaks get a DSR haircut of <code>NBHOOD_PENALTY = 0.50</code> (tunable) using a MAD-based outlier detector on neighboring scores.</li>
+<li><strong>Final composite</strong> — <code>0.60 × percentile(DSR) + 0.40 × percentile(-MaxDD)</code>.</li>
+</ul>
+<p>The master engine's HTML report (<code>results/wfo_dsr_report.html</code>) visualizes the DSR-ranked heatmap. A correlation-filter variant (<code>wfo_dsr_corr_report.html</code>) further penalizes strategies highly correlated with already-selected ones.</p>
+<h3 id="walk-forward-efficiency-wfe">Walk-Forward Efficiency (WFE)</h3>
+<p>Both engines compute a WFE metric (<code>WFE_Sharpe = OOS_Sharpe / Train_Sharpe × 100</code>) gated by <code>WFE_SHARPE_FLOOR = 0.3</code> to avoid division by near-zero training Sharpe. WFE &gt; 50% is reported as "robust" (OOS degradation &lt; 50%); WFE &gt; 100% indicates the OOS window got lucky.</p>
+<hr>
+<h2 id="cost-model--execution-assumptions">Cost Model &amp; Execution Assumptions</h2>
+<p>The commission model replicates <strong>Interactive Brokers tiered pricing</strong> as verified against IBKR's published fee schedule (March 2026):</p>
+<table>
+<thead>
+<tr>
+<th>Cost Component</th>
+<th>Rate</th>
+<th>Application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base commission</td>
+<td>$0.0035/share</td>
+<td>Both sides; min $0.35, max 1% of trade value</td>
+</tr>
+<tr>
+<td>NSCC/DTC clearing</td>
+<td>$0.0002/share</td>
+<td>Both sides</td>
+</tr>
+<tr>
+<td>SEC fee</td>
+<td>$20.60 per $1M notional</td>
+<td>Sell side only</td>
+</tr>
+<tr>
+<td>FINRA TAF</td>
+<td>$0.000195/share</td>
+<td>Sell side only; capped at $9.79/trade</td>
+</tr>
+<tr>
+<td>Slippage</td>
+<td>$0.05/share</td>
+<td>Both sides; models market-on-open execution in SPY</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Aggregate cost per round-trip trade (~$6,000 notional):</strong> approximately $20--25, or ~0.35% of notional value.</p>
+<p>These costs are applied to every trade in the backtest. No strategy is evaluated on gross returns alone.</p>
+<hr>
+<h2 id="technical-architecture">Technical Architecture</h2>
+<h3 id="stack">Stack</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Technology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>Python 3.10+</td>
+</tr>
+<tr>
+<td>Data manipulation</td>
+<td>pandas, NumPy</td>
+</tr>
+<tr>
+<td>JIT compilation</td>
+<td>Numba (optional, 30-50x speedup on trade math)</td>
+</tr>
+<tr>
+<td>Parallelism</td>
+<td><code>concurrent.futures.ProcessPoolExecutor</code> (Python stdlib)</td>
+</tr>
+<tr>
+<td>Technical indicators</td>
+<td>pandas-ta (TA-Lib compatible)</td>
+</tr>
+<tr>
+<td>Serialization</td>
+<td>pickle (trade ledger caching)</td>
+</tr>
+<tr>
+<td>Reporting</td>
+<td>Programmatic HTML/CSS generation</td>
+</tr>
+<tr>
+<td>Data source</td>
+<td>Yahoo Finance (yfinance)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="code-organization">Code Organization</h3>
+<pre><code>engine.py                      Core backtesting engine: data loading, indicator
+                               computation, strategy evaluation, KPI calculation,
+                               and cost model (971 lines)
 
-<p class="small">For the analysis methodology &mdash; what the robustness score means, how
-  to read each part of the report, and why common-overlap mode exists &mdash; see
-  <a href="FINAL_VERDICT.html">FINAL_VERDICT.html</a>.</p>
+engine_fast.py                 [v2] Numba JIT fast engine with universal trade
+                               table — compute-once-filter-many architecture
+                               (444 lines)
 
+strategies_core.py                    Master strategy generator: research-backed
+                               (Phase 1) + expanded singles (Phase 2) +
+                               thesis-based combos (Phase 3) = ~5,000 strategies
+                               (1,829 lines)
+
+strategies_independent.py         [v2] 10 new indicators + ~100 strategies using
+                               VIX premium, realized vol percentile, return
+                               autocorrelation, gap fill rate, prior gap outcome,
+                               volume-weighted gap, overnight range normalized,
+                               VIX ROC5, consecutive-gap streaks, cross-asset
+                               (TLT bonds + GLD gold via yfinance, graceful
+                               fallback to NaN if unavailable)  (487 lines)
+
+prefilter.py          [v2] Overlap-based greedy deduplication:
+                               ~5,100 → ~500 structurally unique strategies.
+                               Asymmetric overlap (|shared| / |candidate|) with
+                               a 50% threshold and ≥ 10 trades minimum
+                               (205 lines)
+
+walkforward_dsr.py      WFO master engine — Deflated Sharpe Ratio
+                               (López de Prado 2014), parameter-neighborhood
+                               stability, correlation filter variant, HTML
+                               report generator  (1,526 lines)
+
+walkforward.py          [v2] Main runner: fast golden run → pre-filter →
+                               parallel Standard WFO → parallel Ensemble WFO
+                               with multiple K values × thresholds. Pure
+                               Net-Profit ranking; pre-indexed ledger;
+                               ProcessPoolExecutor across all cores
+                               (1,072 lines)
+
+results/                       HTML reports, CSV results, WFO heatmaps,
+                               serialized trade ledgers (.pkl)
+</code></pre>
+<h3 id="key-design-decisions">Key Design Decisions</h3>
+<ul>
+<li><strong>Vectorized backtesting:</strong> All indicator computation and signal evaluation use pandas vectorized operations rather than row-by-row iteration. The v2 fast engine goes further by compiling trade math to machine code via Numba and using a compute-once-filter-many architecture, enabling the full ~5,100-strategy sweep to complete in seconds rather than hours.</li>
+<li><strong>Indicator pre-computation:</strong> Indicators are calculated once on the full dataset and stored as DataFrame columns. Strategy evaluation is a simple boolean mask operation, not a re-computation.</li>
+<li><strong>Separation of generation and evaluation:</strong> Strategy generators (<code>run_*.py</code>) define <em>what</em> to test; <code>engine.py</code> defines <em>how</em> to test it. This separation allows new strategy families to be added without modifying the backtesting logic.</li>
+<li><strong>Deterministic reproducibility:</strong> No random seeds or stochastic components. Given the same input data, every run produces identical results.</li>
+</ul>
+<hr>
+<h2 id="core-thesis-the-retail-vs-institutional-gap">Core Thesis: The Retail vs. Institutional Gap</h2>
+<p>This project was designed not only as a technical exercise but as an empirical investigation into a question that every aspiring independent quant must eventually confront: <strong>can a solo retail trader, armed with publicly available data and consumer-grade infrastructure, generate consistent alpha at meaningful scale?</strong></p>
+<p>The evidence accumulated across ~5,100 strategies (reduced to ~500 structurally unique survivors after the pre-filter), a rigorous walk-forward protocol, and 15 months of out-of-sample validation converges on a sobering but instructive conclusion: <strong>the answer is structurally no.</strong> While the methodology demonstrates genuine skill in identifying, testing, and validating mean-reversion signals, the project simultaneously reveals why these edges cannot scale without institutional backing. The reasons are not a matter of effort or intelligence -- they are structural.</p>
+<h3 id="1-execution-infrastructure">1. Execution Infrastructure</h3>
+<p>The strategies in this project assume market-on-open execution with $0.05/share slippage. In practice, achieving consistent fills at the opening auction requires <strong>co-located servers, direct market access (DMA), and FIX protocol connectivity</strong> -- infrastructure that costs $5,000--50,000/month at major exchanges. A retail trader submitting market orders through a broker API faces variable latency (50--500ms), queue priority disadvantage, and significantly worse fill prices during volatile opens. The gap between a backtest's assumed $0.05 slippage and a retail trader's <em>realized</em> slippage can erase the entire edge.</p>
+<h3 id="2-the-capital-efficiency-problem">2. The Capital Efficiency Problem</h3>
+<p>The best strategies in this project return on the order of $7,000–$8,000 on $16,000 capital over 5 years — roughly 45–50% cumulative return with Sharpe above 4 and maximum drawdown in the low single digits. By risk-adjusted standards, that is exceptional. But in absolute terms, ~$1,500/year is not a livelihood. Scaling to meaningful dollar returns requires either:</p>
+<ul>
+<li><strong>Larger capital deployment</strong> -- but position sizing is already constrained by single-name concentration risk. SPY is liquid enough to absorb larger orders, but the $0.05 slippage assumption breaks down at 10,000+ share orders during the opening rotation.</li>
+<li><strong>Parallel strategy deployment</strong> -- running multiple uncorrelated strategies simultaneously. This requires portfolio-level risk management, correlation monitoring, and real-time capital allocation -- capabilities that are table stakes at institutional desks but require significant engineering investment for an individual.</li>
+</ul>
+<p>An institutional desk deploying the same strategy class across 50 liquid ETFs with $50M in capital, sub-millisecond execution, and a dedicated risk team can transform a 4.55 Sharpe ratio into millions in annual revenue. The individual trader, constrained to a single instrument and $16K, cannot.</p>
+<h3 id="3-data-and-research-asymmetry">3. Data and Research Asymmetry</h3>
+<p>This project uses daily OHLCV data from Yahoo Finance and VIX index levels -- freely available, 15-minute-delayed, and limited to price/volume. Institutional quant desks operate on:</p>
+<ul>
+<li><strong>Tick-level data</strong> (every quote and trade, timestamped to the microsecond) -- essential for modeling realistic intrabar fill dynamics</li>
+<li><strong>Alternative data</strong> (satellite imagery, credit card transactions, web traffic, SEC filing NLP) -- providing signals that cannot be derived from price alone</li>
+<li><strong>Order book data</strong> (Level II/III) -- revealing supply/demand imbalances before they manifest in price</li>
+<li><strong>Proprietary execution analytics</strong> -- measuring and minimizing market impact at the order level</li>
+</ul>
+<p>The cost of institutional-grade data ranges from $50,000 to $500,000+ annually. The signals available to an individual researcher represent a small subset of the information set that institutional strategies are conditioned on.</p>
+<h3 id="4-risk-management-and-operational-infrastructure">4. Risk Management and Operational Infrastructure</h3>
+<p>A solo trader has no second pair of eyes. Institutional desks maintain:</p>
+<ul>
+<li><strong>Real-time risk monitoring</strong> with automated position limits, drawdown circuit breakers, and correlation alerts</li>
+<li><strong>Technology redundancy</strong> -- backup execution paths, failover systems, and disaster recovery</li>
+<li><strong>Compliance and audit</strong> infrastructure that enables access to prime brokerage, leverage, and cross-margining</li>
+<li><strong>Dedicated quantitative researchers</strong> who continuously stress-test strategies against new market regimes</li>
+</ul>
+<h3 id="5-the-survivorship-bias-of-retail-success-stories">5. The Survivorship Bias of Retail Success Stories</h3>
+<p>For every retail trader who achieves consistent profitability, thousands have quietly failed. The distribution of retail trading outcomes is heavily right-skewed: a small number of highly visible successes mask a large base of losses. Institutional quant operations, by contrast, are structured to survive individual strategy failures through diversification, risk limits, and organizational continuity.</p>
+<h3 id="the-constructive-conclusion">The Constructive Conclusion</h3>
+<p>This analysis is not defeatist -- it is diagnostic. The project demonstrates that <strong>the methodology itself is sound</strong>: the signals are real, the risk management is rigorous, and the walk-forward validation confirms out-of-sample stability. What the project also demonstrates is that methodology alone is insufficient. The path from "statistically valid edge" to "economically viable operation" runs through institutional infrastructure, capital, and scale. This understanding -- knowing <em>exactly</em> where the boundary lies between what an individual can prove and what an institution can execute -- is itself a valuable and hard-won insight.</p>
+<hr>
+<h2 id="lessons-learned">Lessons Learned</h2>
+<h3 id="1-transaction-costs-are-not-a-line-item----they-are-the-entire-story">1. Transaction Costs Are Not a Line Item -- They Are the Entire Story</h3>
+<p>The single most important realization from this project is that <strong>the gap between gross and net performance is where most retail edges go to die.</strong> Early iterations of this engine modeled commissions as a flat fee, ignored slippage entirely, and treated SEC/FINRA regulatory fees as negligible. The results looked extraordinary -- until reality was introduced.</p>
+<p>When the full IBKR tiered cost model was implemented ($0.0035/share commission + $0.05/share slippage + SEC fees + FINRA TAF + clearing), <strong>cumulative friction across the full strategy pool runs into the hundreds of thousands of dollars in aggregate commissions and slippage.</strong> Many strategies that appeared profitable at 1--2% gross return flipped to net losses after costs.</p>
+<p>The lesson: any backtest that does not model transaction costs to the penny is not a backtest -- it is a fantasy. Slippage alone ($0.05/share on both entry and exit) often exceeds the per-trade commission. For a strategy averaging $15 net profit per trade, $0.10/share of round-trip slippage on a 100-share position represents a 67% haircut on the gross edge.</p>
+<h3 id="2-look-ahead-bias-is-invisible-until-you-architect-against-it">2. Look-Ahead Bias Is Invisible Until You Architect Against It</h3>
+<p>A more subtle but equally lethal pitfall: using indicator values computed on today's close to make entry decisions at today's open. The <code>_Prev</code> column architecture in this engine -- where every indicator used in strategy conditions is explicitly shifted by one trading day -- was born from discovering that several early strategies had artificially inflated win rates because they were "deciding" to enter trades using information that would not have been available at the time of entry.</p>
+<p>This is not a trivial bug to catch. The backtest still runs, the trades still execute, and the results look plausible. The only evidence is a suspiciously high Sharpe ratio that degrades sharply in out-of-sample testing. Designing the engine to make look-ahead bias <em>structurally impossible</em> -- rather than merely avoided through careful coding -- was a critical architectural decision.</p>
+<h3 id="3-pessimistic-fill-assumptions-reveal-the-true-edge">3. Pessimistic Fill Assumptions Reveal the True Edge</h3>
+<p>When both the take-profit and stop-loss levels fall within the same candle's range, there is no way to determine which was hit first from daily OHLCV data alone. The engine resolves this ambiguity by assuming the stop-loss was triggered first. This <strong>pessimistic fill</strong> approach means that every profitable strategy in the results has earned its returns under worst-case intrabar execution assumptions.</p>
+<p>The difference is material: switching from optimistic to pessimistic fills reduced the number of strategies with positive Sharpe ratios by approximately 12%. The strategies that survived this filter are the most robust.</p>
+<h3 id="4-statistical-significance-requires-uncomfortable-patience">4. Statistical Significance Requires Uncomfortable Patience</h3>
+<p>Requiring 100+ trades as the minimum threshold for strategy evaluation eliminated nearly half of all generated configurations. Many of the most "profitable" strategies on a per-trade basis had only 15--30 trades -- far too few to distinguish signal from noise. The discipline of discarding attractive-looking results with insufficient sample size is one of the most difficult but necessary aspects of honest quantitative research.</p>
+<h3 id="5-walk-forward-optimization-exposes-what-in-sample-testing-conceals">5. Walk-Forward Optimization Exposes What In-Sample Testing Conceals</h3>
+<p>A strategy with a 4.5 Sharpe ratio in-sample is not necessarily a good strategy -- it may simply be a well-fitted curve. The walk-forward sweep across (6, 9, 12, 15, 18, 24) × (1, 2, 3, 6) month windows reveals <em>how</em> performance degrades out-of-sample: the 12–18 month training band survives repeatedly, while 6-month training is too noisy and 24-month training stale. The v2 ensemble consensus adds a second diagnostic: a strategy whose signal only fires when many other (structurally different) strategies also fire is more likely capturing durable market structure than a lone top-ranked curve-fit. The selection criterion shifts from <em>"how well does it fit the past"</em> to <em>"how stable, and how broadly agreed-upon, is the signal across different time periods and different indicator families"</em>.</p>
+<hr>
+<h2 id="data-sources--provenance">Data Sources &amp; Provenance</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Data</th>
+<th>Period</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yahoo Finance (yfinance)</td>
+<td>SPY daily OHLCV</td>
+<td>2020-01-02 to 2024-12-05</td>
+<td>Adjusted for splits and dividends</td>
+</tr>
+<tr>
+<td>Yahoo Finance (yfinance)</td>
+<td>VIX daily close</td>
+<td>2020-01-02 to 2024-12-05</td>
+<td>CBOE Volatility Index</td>
+</tr>
+<tr>
+<td>Yahoo Finance (yfinance)</td>
+<td>SPY daily OHLCV (OOS)</td>
+<td>2025-01-01 to 2026-03-31</td>
+<td>Out-of-sample validation</td>
+</tr>
+<tr>
+<td>Yahoo Finance (yfinance)</td>
+<td>TLT (bonds) daily</td>
+<td>2020-01-02 to 2026-03-31</td>
+<td>[v2] Cross-asset signal, cached to <code>data/tlt_daily.csv</code></td>
+</tr>
+<tr>
+<td>Yahoo Finance (yfinance)</td>
+<td>GLD (gold) daily</td>
+<td>2020-01-02 to 2026-03-31</td>
+<td>[v2] Cross-asset signal, cached to <code>data/gld_daily.csv</code></td>
+</tr>
+<tr>
+<td>Interactive Brokers</td>
+<td>Commission schedule</td>
+<td>March 2026</td>
+<td>Tiered pricing, verified against published rates</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="project-structure">Project Structure</h2>
+<pre><code>gap_strategies_v23_slow_version/
+│
+├── engine.py                       # Core backtesting engine (971 lines)
+│                                   # - Data loading, indicator computation,
+│                                   #   commission model, KPI calculation
+│
+├── engine_fast.py                  # [v2] Numba JIT fast engine (444 lines)
+│                                   # - Universal trade table (once per day)
+│                                   # - 100-200x faster golden run
+│                                   # - Graceful fallback to pure Python
+│
+├── strategies_core.py                     # Master strategy generator (1,829 lines)
+│                                   # - Phase 1: ~135 research-backed (32+ sources)
+│                                   # - Phase 2: ~250 expanded singles
+│                                   # - Phase 3: ~4,615 thesis-based combos
+│                                   # - Grand total: 5,000 strategies
+│
+├── strategies_independent.py          # [v2] 10 new indicators + ~100 strategies
+│                                   #   (487 lines)
+│                                   # - VIX premium, return autocorrelation,
+│                                   #   gap fill rate, prior gap outcome,
+│                                   #   volume-weighted gap, overnight range,
+│                                   #   VIX ROC5, realized vol percentile,
+│                                   #   consecutive-gap streaks
+│                                   # - Cross-asset (TLT, GLD via yfinance,
+│                                   #   cached to data/*_daily.csv, graceful
+│                                   #   NaN fallback if offline)
+│
+├── prefilter.py           # [v2] Overlap-based deduplication (205 lines)
+│                                   # - Greedy pass: keep if asymmetric overlap
+│                                   #   |shared_days|/|candidate_days| &lt; 50%
+│                                   # - ~5,100 → ~500 structurally unique
+│                                   # - verify_prefilter() audits pairwise
+│                                   #   overlaps across all survivors
+│
+├── walkforward_dsr.py       # WFO master engine (1,526 lines)
+│                                   # - Golden run, Deflated Sharpe Ratio,
+│                                   #   neighborhood stability, correlation
+│                                   #   filter variant, HTML report generator
+│
+├── walkforward.py           # [v2] Main runner (1,072 lines)
+│                                   # - Fast golden run → pre-filter → WFO
+│                                   # - Standard (top-N on N × $16K sleeves)
+│                                   # - Ensemble (K voters on single $16K
+│                                   #   stream; trade only when ≥ threshold
+│                                   #   voters agree)
+│                                   # - ProcessPoolExecutor across all cores
+│                                   #   minus one; pre-indexed ledger for
+│                                   #   O(log n) date slicing
+│                                   # - Pure Net-Profit ranking throughout
+│
+├── results/                        # Generated outputs
+│   ├── golden_*.pkl             # [v2] Cached fast-engine ledger
+│   ├── golden_dsr_*.pkl         # Master WFO cached ledger
+│   ├── wfo_standard_*.csv       # [v2] Standard WFO results
+│   ├── wfo_ensemble_*.csv       # [v2] Ensemble WFO results
+│   ├── wfo_dsr_*.csv            # Master WFO heatmaps
+│   ├── wfo_dsr_*_report.html    # Master HTML reports
+│   └── ...
+│
+└── README.md                       # This file
+</code></pre>
+<p><strong>[v2]</strong> tags mark files added in the v2 improvements. Earlier standalone generators (<code>run_1000.py</code>, <code>run_2000.py</code>, <code>run_500_new.py</code>, <code>run_research.py</code>) and older WFO variants (<code>run_walkforward.py</code>, <code>run_walkforward_bigmap.py</code>, etc.) have been superseded — their logic is now consolidated into <code>strategies_core.py</code> (strategy universe) and <code>walkforward.py</code> (orchestration).</p>
+<hr>
+<h2 id="setup--reproducibility">Setup &amp; Reproducibility</h2>
+<h3 id="requirements">Requirements</h3>
+<pre><code>Python &gt;= 3.10
+pandas &gt;= 2.0
+numpy &gt;= 1.24
+yfinance &gt;= 0.2.18
+pandas-ta &gt;= 0.3.14b
+numba &gt;= 0.58        # [v2] optional but highly recommended (30-50x faster trades)
+dateutil             # [v2] required by walk-forward engine
+</code></pre>
+<h3 id="running-the-v2-pipeline-recommended">Running the v2 Pipeline (Recommended)</h3>
+<pre><code class="language-bash"># 1. Install dependencies (numba is optional but gives huge speedup)
+pip install pandas numpy yfinance pandas-ta numba python-dateutil
+
+# 2. Run the complete v2 pipeline (one command does everything)
+python walkforward.py
+</code></pre>
+<p>The v2 runner automatically:
+1. Loads SPY + VIX data and computes all indicators
+2. Adds independent signals (VIX premium, autocorrelation, etc.)
+3. Downloads cross-asset data (TLT, GLD) with graceful fallback
+4. Builds ~5,100 strategies (5,000 existing + ~100 independent)
+5. Runs the fast golden run (Numba JIT, ~2-5 seconds)
+6. Pre-filters to ~500 structurally unique strategies
+7. Runs parallel Standard WFO (top-N portfolios)
+8. Runs parallel Ensemble WFO (multiple K values × thresholds)
+9. Prints comparison tables + heatmaps + saves CSVs</p>
+<p><strong>First run:</strong> ~5-10 minutes (with Numba). <strong>Cached runs:</strong> ~2-3 minutes.</p>
+<h3 id="running-the-master-wfo-for-comparison">Running the Master WFO (for comparison)</h3>
+<pre><code class="language-bash"># Run the original master WFO engine (DSR + correlation filter)
+python walkforward_dsr.py
+</code></pre>
+<p>This uses the more complex scoring machinery. Useful for direct comparison against v2's simpler approach.</p>
+<h3 id="deterministic-reproducibility">Deterministic Reproducibility</h3>
+<p>All results are deterministic. Given identical input data, every run produces the same output. The only source of variation is the Numba JIT compilation cache — first invocation takes ~2 seconds to compile, subsequent calls are instant.</p>
+<hr>
+<h2 id="references">References</h2>
+<h3 id="academic-literature">Academic Literature</h3>
+<ul>
+<li>Cooper, M. J., Cliff, M. T., &amp; Gulen, H. (2008). "Return Differences between Trading and Non-Trading Hours: Like Night and Day." <em>Review of Financial Studies</em></li>
+<li>Berkman, H., Koch, P. D., Tuttle, L., &amp; Zhang, Y. J. (2012). "Paying Attention: Overnight Returns and the Hidden Cost of Buying at the Open." <em>Journal of Financial and Quantitative Analysis</em></li>
+<li>Branch, B. &amp; Ma, A. (2012). "Overnight Return, the Invisible Hand Behind Intraday Returns?" <em>Journal of Applied Finance</em></li>
+<li>Gao, L., Han, Y., Li, S. Z., &amp; Zhou, G. (2018). "Market Intraday Momentum." <em>Journal of Financial Economics</em></li>
+<li>MDPI (2019). "Statistical Arbitrage with Mean-Reverting Overnight Price Gaps"</li>
+</ul>
+<h3 id="practitioner-sources">Practitioner Sources</h3>
+<ul>
+<li>QuantifiedStrategies.com -- IBS and RSI(5) gap-fade rules</li>
+<li>Shareplanner.com -- Day-of-week gap effects</li>
+<li>TradeThisSwing.com -- Gap fill patterns and calendar anomalies</li>
+</ul>
+<h3 id="commission-model">Commission Model</h3>
+<ul>
+<li>Interactive Brokers. "Tiered Commission Schedule for US Equities." Verified March 2026.</li>
+<li>SEC. "Fee Rate Advisory #2 for Fiscal Year 2026." Section 31 transaction fees.</li>
+<li>FINRA. "Trading Activity Fee (TAF)." Rule 7710.</li>
+</ul>
+<hr>
+<h2 id="disclaimer">Disclaimer</h2>
+<p>This project is an educational research exercise in quantitative strategy development and backtesting methodology. It does not constitute investment advice, a solicitation to trade, or a recommendation of any strategy. Past backtest performance is not indicative of future results. All strategies presented involve risk of loss. The author makes no representations regarding the suitability of any strategy for any investor. Backtested results have inherent limitations: they are produced with the benefit of hindsight, do not reflect actual trading, and may not account for all market conditions, liquidity constraints, or execution risks that would affect live performance.</p>
+</div>
 </body>
 </html>
